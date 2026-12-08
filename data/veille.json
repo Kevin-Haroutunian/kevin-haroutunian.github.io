@@ -1,19 +1,138 @@
 {
- "updated": "2026-12-07T06:21:28+00:00",
+ "updated": "2026-12-08T06:07:52+00:00",
  "source": "CERT-FR (ANSSI), contenus réutilisés sous Licence Ouverte 2.0 (Etalab)",
  "start": "2026-10-01",
- "checked_until": "2026-12-06",
+ "checked_until": "2026-12-07",
  "log": [
-  "Période analysée : 2026-12-06 → 2026-12-07",
-  "Alerte : 402 bulletins listés",
-  "Avis : 18055 bulletins listés",
-  "Rattrapage à partir de CERTFR-2026-AVI-0",
-  "0 bulletins détaillés, 0 dans la période",
-  "CERT-FR : 0 jour(s) ajouté(s)",
-  "CISA KEV : 0 jour(s) ajouté(s), 31 jours avec des ajouts depuis le 2026-10-01",
+  "Période analysée : 2026-12-07 → 2026-12-08",
+  "Alerte : 403 bulletins listés",
+  "Avis : 18059 bulletins listés",
+  "10 bulletins détaillés, 5 dans la période",
+  "  2026-12-07 [ 49] CERTFR-2026-ALE-019 Vulnérabilité dans Microsoft Exchange Server Subscription Edition RTM",
+  "CERT-FR : 1 jour(s) ajouté(s)",
+  "CISA KEV : 1 jour(s) ajouté(s), 32 jours avec des ajouts depuis le 2026-10-01",
   "Avis CISA : 0 jour(s) ajouté(s)"
  ],
  "entries": [
+  {
+   "date": "2026-12-07",
+   "ref": "CERTFR-2026-ALE-019",
+   "kind": "Alerte",
+   "title": "Vulnérabilité dans Microsoft Exchange Server Subscription Edition RTM",
+   "summary": "Le 06 décembre 2026, Microsoft a publié un avis de sécurité concernant la vulnérabilité CVE-2026-145693 affectant Exchange Server Subscription Edition RTM. Elle permet à un attaquant non authentifié de provoquer une injection de code indirecte à distance (XSS) et un contournement de la politique de sécurité lorsqu'un…",
+   "intro": [
+    {
+     "t": "p",
+     "x": "Le 06 décembre 2026, Microsoft a publié un avis de sécurité concernant la vulnérabilité CVE-2026-145693 affectant Exchange Server Subscription Edition RTM. Elle permet à un attaquant non authentifié de provoquer une injection de code indirecte à distance (XSS) et un contournement de la politique de sécurité lorsqu'un utilisateur ouvre un courriel piégé dans Outlook Web Access."
+    },
+    {
+     "t": "p",
+     "x": "Microsoft indique que la vulnérabilité CVE-2026-145693 est activement exploitée."
+    }
+   ],
+   "risks": [
+    "Injection de code indirecte à distance (XSS)",
+    "Contournement de la politique de sécurité"
+   ],
+   "systems": [
+    "Microsoft Exchange Server Subscription Edition RTM"
+   ],
+   "blocks": [
+    {
+     "t": "h",
+     "x": "Contournement provisoire"
+    },
+    {
+     "t": "p",
+     "x": "Le service de contournement d'urgence pour Exchange (Exchange Emergency Mitigation Service) [1] est activé par défaut et fonctionne automatiquement. L'éditeur met a disposition un script permettant de vérifier que la mesure de contournement d'urgence est appliquée [2]. Pour les environnements déconnectés, l'éditeur a mis à disposition un billet de blogue [3] détaillant une procédure pour appliquer le contournement provisoire."
+    },
+    {
+     "t": "h",
+     "x": "Solutions"
+    },
+    {
+     "t": "p",
+     "x": "Microsoft a annoncé qu'un correctif sera publié prochainement. Le CERT-FR recommande de consulter régulièrement les annonces de l'éditeur pour la mise à disposition du correctif."
+    }
+   ],
+   "cves": [
+    "CVE-2026-145693"
+   ],
+   "revisions": [
+    {
+     "date": "2026-12-07",
+     "x": "Version initiale"
+    }
+   ],
+   "source": "CERT-FR",
+   "lang": "fr",
+   "credit": "CERT-FR (ANSSI), bulletin CERTFR-2026-ALE-019. Contenu réutilisé sous Licence Ouverte 2.0 (Etalab).",
+   "tags": [
+    "Sécurité",
+    "Système"
+   ],
+   "score": 49,
+   "candidates": 5
+  },
+  {
+   "date": "2026-12-07",
+   "ref": "KEV-2026-12-07",
+   "kind": "Catalogue KEV",
+   "source": "CISA",
+   "lang": "en",
+   "title": "Faille activement exploitée dans Microsoft Exchange Server",
+   "summary": "La CISA a ajouté 1 vulnérabilité activement exploitée à son catalogue KEV : Microsoft Exchange Server (CVE-2026-145693).",
+   "intro": [
+    {
+     "t": "p",
+     "x": "Le catalogue KEV (Known Exploited Vulnerabilities) de la CISA recense les vulnérabilités dont l'exploitation par des attaquants est confirmée. Les agences fédérales américaines doivent les corriger avant la date limite indiquée ; c'est une référence mondiale pour prioriser les correctifs."
+    },
+    {
+     "t": "h",
+     "x": "CVE-2026-145693 : Microsoft Exchange Server"
+    },
+    {
+     "t": "p",
+     "x": "Microsoft Exchange Server Improper Neutralization of Input During Web Page Generation (Cross-site Scripting) Vulnerability",
+     "l": "en"
+    },
+    {
+     "t": "p",
+     "x": "Microsoft Exchange Server contains an improper neutralization of input during web page generation vulnerability in Outlook on the web. An unauthenticated attacker can send a specially crafted email that, when viewed by a user in OWA, can execute attacker-controlled script in the user's session, allowing the attacker to read or send mail as that user.",
+     "l": "en"
+    },
+    {
+     "t": "li",
+     "x": "Action requise : Apply mitigations in accordance with vendor instructions, ensuring compliance with CISA’s BOD 26-04 Prioritizing Security Updates Based on Risk (see URL in Notes) guidance and CISA’s “Forensics Triage Requirements” (see URL in Notes). Follow applicable BOD 26-04 guidance for cloud services or discontinue use of the product if mitigations are unavailable. Stakeholders are responsible for evaluating each asset's internet exposure and ensuring adherence to BOD 26-04 patching guidelines."
+    },
+    {
+     "t": "li",
+     "x": "Date limite de correction (agences fédérales américaines) : 10 décembre 2026"
+    },
+    {
+     "t": "li",
+     "x": "Utilisée dans des campagnes de rançongiciel : non connue à ce jour"
+    }
+   ],
+   "blocks": [],
+   "risks": [
+    "Exploitation active confirmée"
+   ],
+   "systems": [
+    "Microsoft Exchange Server"
+   ],
+   "cves": [
+    "CVE-2026-145693"
+   ],
+   "revisions": [],
+   "credit": "CISA (Cybersecurity and Infrastructure Security Agency, États-Unis). Œuvre du gouvernement américain, domaine public. Catalogue Known Exploited Vulnerabilities.",
+   "score": 39,
+   "tags": [
+    "Sécurité",
+    "Système"
+   ],
+   "candidates": 1
+  },
   {
    "date": "2026-12-04",
    "ref": "KEV-2026-12-04",
