@@ -1,19 +1,109 @@
 {
- "updated": "2026-12-08T06:07:52+00:00",
+ "updated": "2026-12-09T06:47:59+00:00",
  "source": "CERT-FR (ANSSI), contenus réutilisés sous Licence Ouverte 2.0 (Etalab)",
  "start": "2026-10-01",
- "checked_until": "2026-12-07",
+ "checked_until": "2026-12-08",
  "log": [
-  "Période analysée : 2026-12-07 → 2026-12-08",
+  "Période analysée : 2026-12-08 → 2026-12-09",
   "Alerte : 403 bulletins listés",
-  "Avis : 18059 bulletins listés",
-  "10 bulletins détaillés, 5 dans la période",
-  "  2026-12-07 [ 49] CERTFR-2026-ALE-019 Vulnérabilité dans Microsoft Exchange Server Subscription Edition RTM",
+  "Avis : 18066 bulletins listés",
+  "7 bulletins détaillés, 7 dans la période",
+  "  2026-12-08 [ 30] CERTFR-2026-AVI-1688 Multiples vulnérabilités dans les produits Siemens",
   "CERT-FR : 1 jour(s) ajouté(s)",
-  "CISA KEV : 1 jour(s) ajouté(s), 32 jours avec des ajouts depuis le 2026-10-01",
+  "CISA KEV : 0 jour(s) ajouté(s), 32 jours avec des ajouts depuis le 2026-10-01",
   "Avis CISA : 0 jour(s) ajouté(s)"
  ],
  "entries": [
+  {
+   "date": "2026-12-08",
+   "ref": "CERTFR-2026-AVI-1688",
+   "kind": "Avis",
+   "title": "Multiples vulnérabilités dans les produits Siemens",
+   "summary": "De multiples vulnérabilités ont été découvertes dans les produits Siemens. Certaines d'entre elles permettent à un attaquant de provoquer une exécution de code arbitraire à distance, une élévation de privilèges et un déni de service à distance.",
+   "intro": [
+    {
+     "t": "p",
+     "x": "De multiples vulnérabilités ont été découvertes dans les produits Siemens. Certaines d'entre elles permettent à un attaquant de provoquer une exécution de code arbitraire à distance, une élévation de privilèges et un déni de service à distance."
+    }
+   ],
+   "risks": [
+    "Déni de service à distance",
+    "Exécution de code arbitraire à distance",
+    "Atteinte à l'intégrité des données",
+    "Contournement de la politique de sécurité",
+    "Atteinte à la confidentialité des données",
+    "Élévation de privilèges"
+   ],
+   "systems": [
+    "SIMATIC ET 200SP Open Controller CPU 1515SP PC3 (incl. SIPLUS variants) V3 CPUs - Windows OS toutes versions pour les vulnérabilités CVE-2026-64978 et CVE-2026-64979.",
+    "SIMATIC ET 200SP Open Controller CPU 1515SP PC (incl. SIPLUS variants) toutes versions pour les vulnérabilités CVE-2026-136161 et CVE-2026-136162.",
+    "SIMATIC ET 200SP CPU 1512SP-1 PN (6ES7512-1DK01-0AB0) toutes versions pour les vulnérabilités CVE-2026-64978 et CVE-2026-64979.",
+    "SIMATIC S7-1500 versions antérieures à 9.0",
+    "SIMATIC ET 200SP CPU 1510SP-1 PN (6ES7510-1DK03-0AB0) toutes versions pour les vulnérabilités CVE-2026-136161 et CVE-2026-136162.",
+    "SIMATIC ET 200SP CPU 1510SP F-1 PN (6ES7510-1SJ01-0AB0) toutes versions pour les vulnérabilités CVE-2026-64978 et CVE-2026-64979.",
+    "SIMATIC Drive Controller CPU 1507D TF (6ES7615-7DF10-0AB0) toutes versions pour les vulnérabilités CVE-2026-133110, CVE-2026-135681 et CVE-2026-136204.",
+    "SIMATIC ET 200SP Open Controller CPU 1515SP PC3 V4 CPUs toutes versions pour les vulnérabilités CVE-2026-136161 et CVE-2026-136162.",
+    "SIMATIC ET 200SP Open Controller CPU 1515SP PC3 (incl. SIPLUS variants) V3 CPUs - Industrial OS toutes versions pour les vulnérabilités CVE-2026-136161 et CVE-2026-136162.",
+    "SIMATIC ET 200SP CPU 1510SP F-1 PN (6ES7510-1SJ00-0AB0) toutes versions pour les vulnérabilités CVE-2026-64978 et CVE-2026-64979.",
+    "SIMATIC S7-1500 toutes versions pour les vulnérabilités CVE-2026-136161 et CVE-2026-136162.",
+    "SIMATIC ET 200SP CPU 1510SP-1 PN (6ES7510-1DJ01-0AB0) toutes versions pour les vulnérabilités CVE-2026-64978 et CVE-2026-64979.",
+    "SIMATIC ET 200SP CPU 1510SP F-1 PN (6ES7510-1SK03-0AB0) toutes versions pour les vulnérabilités CVE-2026-136161 et CVE-2026-136162.",
+    "SIMATIC ET 200SP CPU 1514SPT-2 PN (6ES7514-2VN03-0AB0) versions antérieures à 4.2",
+    "SIMATIC ET 200SP CPU 1514SPT F-2 PN (6ES7514-2WN03-0AB0) versions antérieures à 4.2",
+    "SIMATIC ET 200SP CPU 1510SP-1 PN (6ES7510-1DJ00-0AB0) toutes versions pour les vulnérabilités CVE-2026-64978 et CVE-2026-64979.",
+    "SIMATIC Drive Controller CPU 1504D TF (6ES7615-4DF10-0AB0) toutes versions pour les vulnérabilités CVE-2026-64978 et CVE-2026-64979.",
+    "SIMATIC ET 200SP CPU 1510SP-1 PN (6ES7510-1DJ00-0AB0) toutes versions pour les vulnérabilités CVE-2026-136161 et CVE-2026-136162.",
+    "SIMATIC ET 200SP CPU 1510SP F-1 PN (6ES7510-1SJ01-0AB0) toutes versions pour les vulnérabilités CVE-2026-133110, CVE-2026-135681 et CVE-2026-136204.",
+    "SIMATIC PCS neo V6.0 toutes versions pour les vulnérabilités CVE-2026-81572, CVE-2026-81573, CVE-2026-81574, CVE-2026-81575 et CVE-2026-81576.",
+    "SIMATIC ET 200SP CPU 1512SP-1 PN (6ES7512-1DM03-0AB0) toutes versions pour les vulnérabilités CVE-2026-136161 et CVE-2026-136162.",
+    "SIMATIC ET 200SP CPU 1512SP-1 PN (6ES7512-1DK00-0AB0) toutes versions pour les vulnérabilités CVE-2026-133110, CVE-2026-135681 et CVE-2026-136204.",
+    "SIMATIC ET 200SP CPU 1512SP-1 PN (6ES7512-1DK01-0AB0) toutes versions pour les vulnérabilités CVE-2026-133110, CVE-2026-135681 et CVE-2026-136204.",
+    "SIMATIC ET 200SP Open Controller CPU 1515SP PC2 (incl. SIPLUS variants) V3 CPUs - Windows OS toutes versions pour les vulnérabilités CVE-2026-136161 et CVE-2026-136162.",
+    "SIMATIC ET 200SP Open Controller CPU 1515SP PC (incl. SIPLUS variants) toutes versions pour les vulnérabilités CVE-2026-133110, CVE-2026-135681 et CVE-2026-136204."
+   ],
+   "blocks": [
+    {
+     "t": "h",
+     "x": "Solutions"
+    },
+    {
+     "t": "p",
+     "x": "Se référer au bulletin de sécurité de l'éditeur pour l'obtention des correctifs (cf. section Documentation)."
+    }
+   ],
+   "cves": [
+    "CVE-2026-135681",
+    "CVE-2026-133110",
+    "CVE-2026-101197",
+    "CVE-2026-81576",
+    "CVE-2026-81574",
+    "CVE-2026-101198",
+    "CVE-2026-136161",
+    "CVE-2026-81573",
+    "CVE-2026-64978",
+    "CVE-2026-81572",
+    "CVE-2026-81575",
+    "CVE-2026-136204",
+    "CVE-2026-121879",
+    "CVE-2026-136162",
+    "CVE-2026-64979"
+   ],
+   "revisions": [
+    {
+     "date": "2026-12-08",
+     "x": "Version initiale"
+    }
+   ],
+   "source": "CERT-FR",
+   "lang": "fr",
+   "credit": "CERT-FR (ANSSI), bulletin CERTFR-2026-AVI-1688. Contenu réutilisé sous Licence Ouverte 2.0 (Etalab).",
+   "tags": [
+    "Sécurité",
+    "Système"
+   ],
+   "score": 30,
+   "candidates": 7
+  },
   {
    "date": "2026-12-07",
    "ref": "CERTFR-2026-ALE-019",
