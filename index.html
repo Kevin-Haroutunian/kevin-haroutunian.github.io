@@ -16,7 +16,9 @@
       d.classList.add("js");
     })();
   </script>
+  <script src="assets/world-lite.js" defer></script>
   <script src="assets/world.js" defer></script>
+  <script src="assets/map.js" defer></script>
   <script src="assets/app.js" defer></script>
 </head>
 <body>
@@ -73,39 +75,24 @@
         </div>
       </div>
 
-      <h2 class="h2 rv">Compétences</h2>
-      <div class="grid skills">
-        <article class="card rv">
-          <span class="num">01</span>
-          <h3>Réseau</h3>
-          <ul class="chips"><li>TCP/IP</li><li>VLAN</li><li>Routage</li><li>Cisco IOS</li><li>DHCP / DNS</li></ul>
-        </article>
-        <article class="card rv">
-          <span class="num">02</span>
-          <h3>Systèmes</h3>
-          <ul class="chips"><li>Windows Server</li><li>Windows 10 / 11</li><li>Linux Debian</li><li>Virtualisation</li></ul>
-        </article>
-        <article class="card rv">
-          <span class="num">03</span>
-          <h3>Identités &amp; accès</h3>
-          <ul class="chips"><li>Active Directory</li><li>GPO</li><li>MFA</li><li>Comptes &amp; groupes</li></ul>
-        </article>
-        <article class="card rv">
-          <span class="num">04</span>
-          <h3>Sécurité</h3>
-          <ul class="chips"><li>Pare-feu</li><li>VPN</li><li>Sauvegardes</li><li>Durcissement</li><li>Veille CERT-FR</li></ul>
-        </article>
-        <article class="card rv">
-          <span class="num">05</span>
-          <h3>Parc &amp; mobilité</h3>
-          <ul class="chips"><li>Masterisation</li><li>Déploiement de postes</li><li>MDM</li><li>Smartphones</li><li>Tablettes</li><li>Support utilisateurs</li></ul>
-        </article>
-        <article class="card rv">
-          <span class="num">06</span>
-          <h3>Outils</h3>
-          <ul class="chips"><li>GLPI</li><li>Supervision</li><li>PowerShell</li><li>Bash</li><li>Git</li></ul>
-        </article>
-      </div>
+      <section class="gmap-sec" aria-labelledby="t-carte">
+        <p class="eyebrow rv">Mon parcours</p>
+        <h2 class="h2 rv" id="t-carte">Carte des missions</h2>
+        <p class="lead rv gmap-lead">Chaque point est une étape de mon parcours. Clique sur un marqueur pour ouvrir la mission.</p>
+        <div class="gmap rv" id="gmap">
+          <div class="gmap-screen">
+            <svg class="gmap-svg" id="gmap-svg" role="img" aria-label="Carte stylisée du nord-ouest de Paris et du Val-d'Oise avec mes étapes : Enghien-les-Bains, l'ESTIAM Paris et mon alternance"></svg>
+            <div class="gmap-blips" id="gmap-blips"></div>
+            <div class="gmap-hud" aria-hidden="true">
+              <span class="hud-time" id="gmap-time">--:--</span>
+              <span class="hud-zone">Île-de-France</span>
+            </div>
+            <p class="gmap-credit">Carte stylisée, tracés approximatifs</p>
+          </div>
+          <aside class="gmap-card" id="gmap-card" aria-live="polite"></aside>
+        </div>
+        <ul class="gmap-legend rv" id="gmap-legend" aria-label="Légende"></ul>
+      </section>
     </section>
 
     <!-- ================= PROJETS ================= -->

@@ -23,7 +23,9 @@ J'ai fait le choix d'un site statique en HTML, CSS et JavaScript, sans framework
 ├── index.html               contenu du site
 ├── assets/
 │   ├── style.css            styles et couleurs des modes jour et nuit
-│   ├── world.js             scène 3D (shader WebGL)
+│   ├── world.js             scène 3D en WebGL2 : ville, océan avec reflets, ciel, ombres, halos
+│   ├── world-lite.js        version légère de la scène si WebGL2 n'est pas disponible
+│   ├── map.js               carte des missions façon GTA (étapes de mon parcours)
 │   └── app.js               onglets, intro, zoom, thème et affichage de la veille
 ├── data/veille.json         articles de veille (mis à jour automatiquement)
 ├── scripts/veille.py        script de veille en Python
