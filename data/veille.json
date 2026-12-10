@@ -1,19 +1,271 @@
 {
- "updated": "2026-12-09T06:47:59+00:00",
+ "updated": "2026-12-10T06:53:15+00:00",
  "source": "CERT-FR (ANSSI), contenus réutilisés sous Licence Ouverte 2.0 (Etalab)",
  "start": "2026-10-01",
- "checked_until": "2026-12-08",
+ "checked_until": "2026-12-09",
  "log": [
-  "Période analysée : 2026-12-08 → 2026-12-09",
-  "Alerte : 403 bulletins listés",
-  "Avis : 18066 bulletins listés",
-  "7 bulletins détaillés, 7 dans la période",
-  "  2026-12-08 [ 30] CERTFR-2026-AVI-1688 Multiples vulnérabilités dans les produits Siemens",
+  "Période analysée : 2026-12-09 → 2026-12-10",
+  "Alerte : 404 bulletins listés",
+  "Avis : 18087 bulletins listés",
+  "22 bulletins détaillés, 22 dans la période",
+  "  2026-12-09 [ 43] CERTFR-2026-ALE-020 Vulnérabilité dans Microsoft .NET",
   "CERT-FR : 1 jour(s) ajouté(s)",
-  "CISA KEV : 0 jour(s) ajouté(s), 32 jours avec des ajouts depuis le 2026-10-01",
+  "CISA KEV : 1 jour(s) ajouté(s), 33 jours avec des ajouts depuis le 2026-10-01",
   "Avis CISA : 0 jour(s) ajouté(s)"
  ],
  "entries": [
+  {
+   "date": "2026-12-09",
+   "ref": "KEV-2026-12-09",
+   "kind": "Catalogue KEV",
+   "source": "CISA",
+   "lang": "en",
+   "title": "6 failles activement exploitées : Cisco, F5, Linux…",
+   "summary": "La CISA a ajouté 6 vulnérabilités activement exploitées à son catalogue KEV : Cisco Secure Email Gateway (CVE-2026-131530) ; F5 AI Guardrails and Red Team (CVE-2026-144435) ; F5 BIG-IP APM (CVE-2026-145717) ; Linux Kernel (CVE-2026-52910) ; Meta Platforms WhatsApp (CVE-2026-23871) ; Microsoft .NET Framework (CVE-2026-142748).",
+   "intro": [
+    {
+     "t": "p",
+     "x": "Le catalogue KEV (Known Exploited Vulnerabilities) de la CISA recense les vulnérabilités dont l'exploitation par des attaquants est confirmée. Les agences fédérales américaines doivent les corriger avant la date limite indiquée ; c'est une référence mondiale pour prioriser les correctifs."
+    },
+    {
+     "t": "h",
+     "x": "CVE-2026-131530 : Cisco Secure Email Gateway"
+    },
+    {
+     "t": "p",
+     "x": "Cisco Secure Email Gateway Improper Neutralization of Directives in Dynamically Evaluated Code Vulnerability",
+     "l": "en"
+    },
+    {
+     "t": "p",
+     "x": "Cisco AsyncOS Software for Cisco Secure Email Gateway contains an improper neutralization of directives in dynamically evaluated code vulnerability in the Anti-Spam engine's email-header parsing logic. An unauthenticated remote attacker can send a crafted email containing arbitrary code in certain SMTP headers, which may result in root-level command execution on the underlying operating system.",
+     "l": "en"
+    },
+    {
+     "t": "li",
+     "x": "Action requise : Apply mitigations in accordance with vendor instructions, ensuring compliance with CISA’s BOD 26-04 Prioritizing Security Updates Based on Risk (see URL in Notes) guidance and CISA’s “Forensics Triage Requirements” (see URL in Notes). Follow applicable BOD 26-04 guidance for cloud services or discontinue use of the product if mitigations are unavailable. Stakeholders are responsible for evaluating each asset's internet exposure and ensuring adherence to BOD 26-04 patching guidelines."
+    },
+    {
+     "t": "li",
+     "x": "Date limite de correction (agences fédérales américaines) : 12 décembre 2026"
+    },
+    {
+     "t": "li",
+     "x": "Utilisée dans des campagnes de rançongiciel : non connue à ce jour"
+    },
+    {
+     "t": "h",
+     "x": "CVE-2026-144435 : F5 AI Guardrails and Red Team"
+    },
+    {
+     "t": "p",
+     "x": "F5 AI Guardrails and Red Team Server-Side Request Forgery Vulnerability",
+     "l": "en"
+    },
+    {
+     "t": "p",
+     "x": "F5 AI Guardrails and F5 AI Red Team contains a server-side request forgery vulnerability. When configured with the non-default CAI_MODERATOR_ALLOW_WORKFLOW_PRIVATE_URL setting enabled, an authenticated attacker with high-level administrative access may cause the affected system to send HTTP requests to services on the local network.",
+     "l": "en"
+    },
+    {
+     "t": "li",
+     "x": "Action requise : Apply mitigations in accordance with vendor instructions, ensuring compliance with CISA’s BOD 26-04 Prioritizing Security Updates Based on Risk (see URL in Notes) guidance and CISA’s “Forensics Triage Requirements” (see URL in Notes). Follow applicable BOD 26-04 guidance for cloud services or discontinue use of the product if mitigations are unavailable. Stakeholders are responsible for evaluating each asset's internet exposure and ensuring adherence to BOD 26-04 patching guidelines."
+    },
+    {
+     "t": "li",
+     "x": "Date limite de correction (agences fédérales américaines) : 23 décembre 2026"
+    },
+    {
+     "t": "li",
+     "x": "Utilisée dans des campagnes de rançongiciel : non connue à ce jour"
+    },
+    {
+     "t": "h",
+     "x": "CVE-2026-145717 : F5 BIG-IP APM"
+    },
+    {
+     "t": "p",
+     "x": "F5 BIG-IP APM Improper Neutralization of Directives in Dynamically Evaluated Code ('Eval Injection') Vulnerability",
+     "l": "en"
+    },
+    {
+     "t": "p",
+     "x": "F5 BIG-IP Access Policy Manager (APM) contains an improper neutralization of directives in dynamically evaluated code vulnerability when APM is provisioned and a Virtual Desktop Infrastructure (VDI) profile is configured. An unauthenticated remote attacker can send crafted requests that cause the Traffic Management Microkernel (TMM) to execute attacker-supplied code.",
+     "l": "en"
+    },
+    {
+     "t": "li",
+     "x": "Action requise : Apply mitigations in accordance with vendor instructions, ensuring compliance with CISA’s BOD 26-04 Prioritizing Security Updates Based on Risk (see URL in Notes) guidance and CISA’s “Forensics Triage Requirements” (see URL in Notes). Follow applicable BOD 26-04 guidance for cloud services or discontinue use of the product if mitigations are unavailable. Stakeholders are responsible for evaluating each asset's internet exposure and ensuring adherence to BOD 26-04 patching guidelines."
+    },
+    {
+     "t": "li",
+     "x": "Date limite de correction (agences fédérales américaines) : 12 décembre 2026"
+    },
+    {
+     "t": "li",
+     "x": "Utilisée dans des campagnes de rançongiciel : non connue à ce jour"
+    },
+    {
+     "t": "h",
+     "x": "CVE-2026-52910 : Linux Kernel"
+    },
+    {
+     "t": "p",
+     "x": "Linux Kernel BPF Reuseport Race Condition Vulnerability",
+     "l": "en"
+    },
+    {
+     "t": "p",
+     "x": "Linux Kernel contains a race condition in the BPF reuseport mechanism due to improper synchronization when a cBPF program is detached while existing readers may still access it. This condition can result in use-after-free and memory corruption. An attacker with local access may exploit the vulnerability to escalate privileges and potentially obtain root-level execution.",
+     "l": "en"
+    },
+    {
+     "t": "li",
+     "x": "Action requise : Apply mitigations in accordance with vendor instructions, ensuring compliance with CISA’s BOD 26-04 Prioritizing Security Updates Based on Risk (see URL in Notes) guidance and CISA’s “Forensics Triage Requirements” (see URL in Notes). Follow applicable BOD 26-04 guidance for cloud services or discontinue use of the product if mitigations are unavailable. Stakeholders are responsible for evaluating each asset's internet exposure and ensuring adherence to BOD 26-04 patching guidelines."
+    },
+    {
+     "t": "li",
+     "x": "Date limite de correction (agences fédérales américaines) : 12 décembre 2026"
+    },
+    {
+     "t": "li",
+     "x": "Utilisée dans des campagnes de rançongiciel : non connue à ce jour"
+    },
+    {
+     "t": "h",
+     "x": "CVE-2026-23871 : Meta Platforms WhatsApp"
+    },
+    {
+     "t": "p",
+     "x": "Meta Platforms WhatsApp Improper Input Validation Vulnerability",
+     "l": "en"
+    },
+    {
+     "t": "p",
+     "x": "Meta Platforms WhatsApp contains an improper input validation that could have caused a target's device to reveal its IP information to an attacker if an attacker sent media from an attacker-controlled URL when a crafted Click to WhatsApp ad-reply message was rendered and displayed in a message thread.",
+     "l": "en"
+    },
+    {
+     "t": "li",
+     "x": "Action requise : Apply mitigations in accordance with vendor instructions, ensuring compliance with CISA’s BOD 26-04 Prioritizing Security Updates Based on Risk (see URL in Notes) guidance and CISA’s “Forensics Triage Requirements” (see URL in Notes). Follow applicable BOD 26-04 guidance for cloud services or discontinue use of the product if mitigations are unavailable. Stakeholders are responsible for evaluating each asset's internet exposure and ensuring adherence to BOD 26-04 patching guidelines."
+    },
+    {
+     "t": "li",
+     "x": "Date limite de correction (agences fédérales américaines) : 23 décembre 2026"
+    },
+    {
+     "t": "li",
+     "x": "Utilisée dans des campagnes de rançongiciel : non connue à ce jour"
+    },
+    {
+     "t": "h",
+     "x": "CVE-2026-142748 : Microsoft .NET Framework"
+    },
+    {
+     "t": "p",
+     "x": "Microsoft .NET Framework Code Injection Vulnerability",
+     "l": "en"
+    },
+    {
+     "t": "p",
+     "x": "Microsoft .NET Framework contains a code injection vulnerability in the ASP.NET dynamic compilation pipeline that allows an unauthenticated attacker to execute arbitrary code via a specially crafted HTTP request path processed by an affected application.",
+     "l": "en"
+    },
+    {
+     "t": "li",
+     "x": "Action requise : Apply mitigations in accordance with vendor instructions, ensuring compliance with CISA’s BOD 26-04 Prioritizing Security Updates Based on Risk (see URL in Notes) guidance and CISA’s “Forensics Triage Requirements” (see URL in Notes). Follow applicable BOD 26-04 guidance for cloud services or discontinue use of the product if mitigations are unavailable. Stakeholders are responsible for evaluating each asset's internet exposure and ensuring adherence to BOD 26-04 patching guidelines."
+    },
+    {
+     "t": "li",
+     "x": "Date limite de correction (agences fédérales américaines) : 12 décembre 2026"
+    },
+    {
+     "t": "li",
+     "x": "Utilisée dans des campagnes de rançongiciel : non connue à ce jour"
+    }
+   ],
+   "blocks": [],
+   "risks": [
+    "Exploitation active confirmée"
+   ],
+   "systems": [
+    "Cisco Secure Email Gateway",
+    "F5 AI Guardrails and Red Team",
+    "F5 BIG-IP APM",
+    "Linux Kernel",
+    "Meta Platforms WhatsApp",
+    "Microsoft .NET Framework"
+   ],
+   "cves": [
+    "CVE-2026-131530",
+    "CVE-2026-144435",
+    "CVE-2026-145717",
+    "CVE-2026-52910",
+    "CVE-2026-23871",
+    "CVE-2026-142748"
+   ],
+   "revisions": [],
+   "credit": "CISA (Cybersecurity and Infrastructure Security Agency, États-Unis). Œuvre du gouvernement américain, domaine public. Catalogue Known Exploited Vulnerabilities.",
+   "score": 53,
+   "tags": [
+    "Sécurité",
+    "Système",
+    "Réseau"
+   ],
+   "candidates": 6
+  },
+  {
+   "date": "2026-12-09",
+   "ref": "CERTFR-2026-ALE-020",
+   "kind": "Alerte",
+   "title": "Vulnérabilité dans Microsoft .NET",
+   "summary": "Le 8 décembre 2026, Microsoft a publié un avis de sécurité concernant la vulnérabilité CVE-2026-142748, surnommée NemesIIS. Celle-ci permet à un attaquant non authentifié d'exécuter du code arbitraire à distance sur un serveur Windows exécutant ASP.NET. Selon le chercheur Kevin Beaumont (cf. section Documentation…",
+   "intro": [
+    {
+     "t": "p",
+     "x": "Le 8 décembre 2026, Microsoft a publié un avis de sécurité concernant la vulnérabilité CVE-2026-142748, surnommée NemesIIS. Celle-ci permet à un attaquant non authentifié d'exécuter du code arbitraire à distance sur un serveur Windows exécutant ASP.NET. Selon le chercheur Kevin Beaumont (cf. section Documentation [1]), toutes les versions de Windows sont concernées et cette vulnérabilité est exploitable dans les configurations par défaut. Selon VulnCheck (cf. section Documentation [2]), certaines restrictions doivent être contournées pour une exploitation réussie: * le nom de fichier donné en entrée doit exister ; * ce fichier doit être un fichier Visual Basic valide ; * les entrées doivent passer les validations http.sys et ASP.NET ; * certains caractères, comme les guillemets et les retours à la ligne, sont généralement interdits. Des preuves de concept sont disponibles publiquement et le CERT-FR constate des tentatives d'exploitations. VulnCheck propose des règles de détection au format Snort et Suricata. De manière plus générique, la recherche de l'expression régulière suivante dans les journaux IIS : `(%E2%80%9[CD]|%EF%BC%82).*%E2%80%A[89]`, permet de détecter les tentatives d'exploitation sans produire de faux-positifs pour l'instant. Cependant, sa présence n'indique pas si l'exploitation a réussie et ne s'applique qu'aux codes d'exploitation disponibles publiquement au moment de la rédaction de la présente alerte."
+    }
+   ],
+   "risks": [
+    "Exécution de code arbitraire à distance"
+   ],
+   "systems": [
+    "cadriciel .NET 3.5 et 4.8 versions antérieures à 2.0.50727.9192 et 4.8.4813.0",
+    "cadriciel .NET 3.5 et 4.8.1 versions antérieures à 2.0.50727.9192 et 4.8.10011.0",
+    "cadriciel .NET 3.5 et 4.6.2/4.7/4.7.1/4.7.2 versions antérieures à 2.0.50727.8990 et 4.7.4152.0",
+    "cadriciel .NET 3.5 et 4.6.2/4.7/4.7.1/4.7.2 versions antérieures à 2.0.50727.9077 et 4.7.4152.0",
+    "cadriciel .NET 3.5 versions antérieures à 2.0.50727.9192",
+    "cadriciel .NET 3.5 et 4.7.2 versions antérieures à 2.0.50727.9077 et 4.7.4152.0",
+    "cadriciel .NET 4.8.1 versions antérieures à 4.8.9366.0",
+    "cadriciel .NET 3.5 et 4.8.1 versions antérieures à 2.0.50727.9192 et 4.8.9366.0",
+    "cadriciel .NET 3.5 et 4.8 versions antérieures à 2.0.50727.9077 et 4.8.4813.0",
+    "cadriciel .NET 4.8 versions antérieures à 4.8.4813.0"
+   ],
+   "blocks": [
+    {
+     "t": "p",
+     "x": "## Mesures de contournement Vulncheck propose la mesure de contournement suivante, sous la forme d'une insertion dans le fichier web.config : ``` ``` ## Solutions Se référer au bulletin de sécurité de l'éditeur pour l'obtention des correctifs (cf. section Documentation)."
+    }
+   ],
+   "cves": [
+    "CVE-2026-142748"
+   ],
+   "revisions": [
+    {
+     "date": "2026-12-09",
+     "x": "Version initiale"
+    }
+   ],
+   "source": "CERT-FR",
+   "lang": "fr",
+   "credit": "CERT-FR (ANSSI), bulletin CERTFR-2026-ALE-020. Contenu réutilisé sous Licence Ouverte 2.0 (Etalab).",
+   "tags": [
+    "Sécurité",
+    "Système"
+   ],
+   "score": 43,
+   "candidates": 22
+  },
   {
    "date": "2026-12-08",
    "ref": "CERTFR-2026-AVI-1688",
