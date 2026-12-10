@@ -23,7 +23,8 @@ J'ai fait le choix d'un site statique en HTML, CSS et JavaScript, sans framework
 ├── index.html               contenu du site
 ├── assets/
 │   ├── style.css            styles et couleurs des modes jour et nuit
-│   ├── world.js             scène 3D en WebGL2 : ville, océan avec reflets, ciel, ombres, halos
+│   ├── world.js             scène 3D en WebGL2 : plage, océan, ville, passants, voitures, bateaux, ombres, halos
+│   ├── film.js              film d'intro en plusieurs plans de caméra (passable avec Échap)
 │   ├── world-lite.js        version légère de la scène si WebGL2 n'est pas disponible
 │   ├── map.js               carte des missions façon GTA (étapes de mon parcours)
 │   └── app.js               onglets, intro, zoom, thème et affichage de la veille

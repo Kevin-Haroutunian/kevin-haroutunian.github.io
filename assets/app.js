@@ -229,6 +229,8 @@
     try { seen = sessionStorage.getItem("intro") === "1"; } catch { /* */ }
     if (RM || seen) return;
     try { sessionStorage.setItem("intro", "1"); } catch { /* */ }
+    // film en 3D si la scène complète est disponible, sinon les cartons animés
+    if (hasGL && window.Film && Film.play({ trailer, night: isDay() ? 0 : 1, onEnd: revealCineUI })) return true;
     trailer.hidden = false;
     document.body.style.overflow = "hidden";
     const cards = $$(".tr-card", trailer), flash = $(".tr-flash", trailer), bar = $(".tr-progress i", trailer);
