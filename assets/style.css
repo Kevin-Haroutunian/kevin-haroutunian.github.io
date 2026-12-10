@@ -181,16 +181,6 @@ h3{font-size:1.2rem;letter-spacing:-.01em}
 .btn:hover{scale:1.025}
 .btn:active{scale:.96}
 
-/* ---------- bandeau défilant ---------- */
-.marquee{
-  position:relative;z-index:2;margin:-2rem calc(50% - 50vw) 0;padding:1.1rem 0;overflow:hidden;transform:rotate(-2deg);
-  background:var(--sunset);box-shadow:0 20px 60px rgba(255,61,139,.25);
-}
-.track{display:flex;gap:2.5rem;width:max-content;animation:scroll 32s linear infinite}
-.track span{font-weight:800;font-size:1.35rem;color:var(--on-sunset);letter-spacing:-.01em;white-space:nowrap}
-.track span::after{content:"✦";margin-left:2.5rem;font-size:.9em}
-@keyframes scroll{to{transform:translateX(-50%)}}
-
 /* ---------- cartes ---------- */
 .grid{display:grid;gap:1.1rem}
 .skills{grid-template-columns:repeat(auto-fit,minmax(min(100%,320px),1fr))}
