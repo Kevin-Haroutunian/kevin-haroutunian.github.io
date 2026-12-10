@@ -176,7 +176,7 @@ h3{font-size:1.2rem;letter-spacing:-.01em}
   display:inline-flex;align-items:center;gap:.5rem;padding:.9rem 1.6rem;border-radius:999px;border:0;cursor:pointer;
   font:700 .95rem var(--sans);color:var(--text);text-decoration:none;
   background:linear-gradient(135deg,rgba(255,203,87,.42),rgba(255,92,157,.38) 55%,rgba(176,124,255,.38)),var(--g-tint);
-  transition:scale .5s var(--spring),translate .7s var(--spring);
+  transition:scale .5s var(--spring);will-change:transform;
 }
 .btn:hover{scale:1.04}
 .btn:active{scale:.96}
@@ -200,14 +200,13 @@ h3{font-size:1.2rem;letter-spacing:-.01em}
   --mx:50%;--my:50%;position:relative;overflow:hidden;
   padding:1.6rem;border-radius:var(--radius);border:1px solid var(--line);
   background:var(--surface);-webkit-backdrop-filter:blur(10px);backdrop-filter:blur(10px);
-  transform:perspective(1100px) rotateX(var(--rx,0deg)) rotateY(var(--ry,0deg)) translateY(var(--lift,0px));
-  transition:transform .7s var(--ease),border-color .4s;
+  transition:border-color .4s;
 }
 .card::before{
   content:"";position:absolute;inset:0;opacity:0;transition:opacity .4s;pointer-events:none;
   background:radial-gradient(420px circle at var(--mx) var(--my),color-mix(in srgb,var(--pink) 16%,transparent),transparent 60%);
 }
-.card:hover{--lift:-4px;border-color:color-mix(in srgb,var(--pink) 40%,transparent)}
+.card:hover{border-color:color-mix(in srgb,var(--pink) 40%,transparent)}
 .card:hover::before{opacity:1}
 .card h3{margin-bottom:.8rem}
 .card p{margin:0 0 1rem;color:var(--muted)}
@@ -418,27 +417,23 @@ html.rm .cine-mask,html.rm .cine-kicker,html.rm .cine-hint,html.rm .bars{display
 }
 
 /* =====================================================================
-   LIQUID GLASS v2 : réfraction, lentille de navigation, boutons
+   LIQUID GLASS v3 : lentille de navigation, boutons
    magnétiques, cartes inclinables avec liseré lumineux
    ===================================================================== */
-.lg-defs{position:absolute;width:0;height:0;overflow:hidden}
-/* réfraction réelle de l'arrière-plan (navigateurs Chromium) */
-.lg-refract :is(.nav,.theme-switch,.btn,.nav-lens){
-  -webkit-backdrop-filter:blur(3px) url(#lg-refract) blur(9px) saturate(200%) brightness(1.06);
-          backdrop-filter:blur(3px) url(#lg-refract) blur(9px) saturate(200%) brightness(1.06);
-}
 /* lentille qui suit la souris dans la barre de navigation */
 .nav-lens{
   position:absolute;top:.35rem;left:0;height:calc(100% - .7rem);width:0;border-radius:999px;z-index:0;pointer-events:none;
-  opacity:0;transform-origin:center;transition:opacity .45s var(--ease);
-  background:linear-gradient(180deg,rgba(255,255,255,.16),rgba(255,255,255,.04));
+  opacity:0;transform-origin:center;transition:opacity .35s var(--ease);will-change:transform,width;
+  /* pas de backdrop-filter ici : la barre floute déjà, un 2e flou imbriqué dédoublait le texte */
+  -webkit-backdrop-filter:none;backdrop-filter:none;
+  background:linear-gradient(180deg,rgba(255,255,255,.18),rgba(255,255,255,.05));
 }
+.nav-ink{transition:opacity .35s var(--ease)}
+.nav.lens-on .nav-ink{opacity:.6}
 .nav-lens.on{opacity:1}
 [data-theme="day"] .nav-lens{background:linear-gradient(180deg,rgba(255,255,255,.75),rgba(255,255,255,.35))}
-.nav a{transition:color .35s var(--ease),text-shadow .35s}
-.nav a:hover{text-shadow:0 0 18px color-mix(in srgb,var(--pink) 55%,transparent)}
 /* interrupteur jour/nuit : léger magnétisme aussi */
-.theme-switch{transition:translate .7s var(--spring),scale .5s var(--spring)}
+.theme-switch{transition:scale .5s var(--spring);will-change:transform}
 .theme-switch:hover{scale:1.05}
 /* liseré lumineux qui suit la souris sur le bord des cartes */
 .card::after{
@@ -448,6 +443,6 @@ html.rm .cine-mask,html.rm .cine-kicker,html.rm .cine-hint,html.rm .bars{display
 }
 .card:hover::after{opacity:1}
 @media (hover:none),(prefers-reduced-motion:reduce){
-  .card{transform:none}
+  .card,.btn,.theme-switch{transform:none!important}
   .nav-lens{display:none}
 }

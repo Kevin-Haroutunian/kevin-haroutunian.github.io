@@ -296,74 +296,104 @@
   const GLASS = ".btn,.nav,.theme-switch,.filters button";
   const FINE = matchMedia("(hover: hover) and (pointer: fine)").matches;
   const MOTION = FINE && !RM;
+  const clamp = (v, a, b) => Math.min(b, Math.max(a, v));
 
-  // Réfraction SVG de l'arrière-plan : seulement sur les navigateurs Chromium (Chrome, Edge, Opera)
-  const ua = navigator.userAgent;
-  if (MOTION && /Chrome|Chromium|Edg\//.test(ua) && !/Firefox|FxiOS|CriOS.*Safari\/6/.test(ua)) root.classList.add("lg-refract");
-
-  // Lentille de verre qui glisse entre les onglets avec un ressort et s'étire selon la vitesse
+  // Lentille de verre de la barre de navigation : elle suit la souris en continu
+  // (ressort amorti), s'aimante vers l'onglet survolé et s'étire selon la vitesse.
   const nav = $(".nav"), lens = $(".nav-lens");
   const L = { x: 0, w: 0, vx: 0, vw: 0, tx: 0, tw: 0, raf: 0 };
   function lensStep() {
-    L.vx = (L.vx + (L.tx - L.x) * 0.13) * 0.74;
-    L.vw = (L.vw + (L.tw - L.w) * 0.13) * 0.74;
+    L.vx = (L.vx + (L.tx - L.x) * 0.22) * 0.68;
+    L.vw = (L.vw + (L.tw - L.w) * 0.22) * 0.68;
     L.x += L.vx; L.w += L.vw;
-    const stretch = Math.min(Math.abs(L.vx) / 38, 0.32);
-    lens.style.width = L.w + "px";
-    lens.style.transform = `translateX(${L.x}px) scale(${1 + stretch}, ${1 - stretch * 0.45})`;
-    const moving = Math.abs(L.vx) + Math.abs(L.vw) > 0.04 || Math.abs(L.tx - L.x) + Math.abs(L.tw - L.w) > 0.2;
+    const stretch = Math.min(Math.abs(L.vx) / 30, 0.28);
+    lens.style.width = L.w.toFixed(2) + "px";
+    lens.style.transform = `translate3d(${L.x.toFixed(2)}px,0,0) scale(${1 + stretch},${1 - stretch * 0.4})`;
+    const moving = Math.abs(L.vx) + Math.abs(L.vw) > 0.02 || Math.abs(L.tx - L.x) + Math.abs(L.tw - L.w) > 0.1;
     L.raf = moving ? requestAnimationFrame(lensStep) : 0;
   }
+  function lensTarget(e, snap) {
+    const nr = nav.getBoundingClientRect(), px = e.clientX - nr.left;
+    const links = $$("a", nav);
+    const a = links.find(l => px >= l.offsetLeft && px <= l.offsetLeft + l.offsetWidth)
+      || links.reduce((best, l) => Math.abs(l.offsetLeft + l.offsetWidth / 2 - px) < Math.abs(best.offsetLeft + best.offsetWidth / 2 - px) ? l : best);
+    const w = a.offsetWidth;
+    // 60 % aimanté vers l'onglet, 40 % libre sous le curseur
+    const free = px - w / 2;
+    L.tw = w;
+    L.tx = clamp(a.offsetLeft * 0.6 + free * 0.4, links[0].offsetLeft, nav.clientWidth - w - links[0].offsetLeft);
+    if (snap) { L.x = L.tx; L.w = L.tw; L.vx = L.vw = 0; }
+    const lx = e.clientX - nr.left - L.x, ly = e.clientY - nr.top - lens.offsetTop;
+    lens.style.setProperty("--gx", `${clamp(lx / Math.max(L.w, 1) * 100, 0, 100).toFixed(1)}%`);
+    lens.style.setProperty("--gy", `${clamp(ly / Math.max(lens.offsetHeight, 1) * 100, 0, 100).toFixed(1)}%`);
+    if (!L.raf) L.raf = requestAnimationFrame(lensStep);
+  }
   if (MOTION && nav && lens) {
-    nav.addEventListener("pointerover", e => {
-      const a = e.target.closest("a");
-      if (!a) return;
-      L.tx = a.offsetLeft; L.tw = a.offsetWidth;
-      if (!lens.classList.contains("on")) { L.x = L.tx; L.w = L.tw; L.vx = L.vw = 0; lens.classList.add("on"); }
-      if (!L.raf) L.raf = requestAnimationFrame(lensStep);
-    });
-    nav.addEventListener("pointerleave", () => lens.classList.remove("on"));
-    nav.addEventListener("pointermove", e => {
-      const r = lens.getBoundingClientRect();
-      lens.style.setProperty("--gx", `${((e.clientX - r.left) / Math.max(r.width, 1) * 100).toFixed(1)}%`);
-      lens.style.setProperty("--gy", `${((e.clientY - r.top) / Math.max(r.height, 1) * 100).toFixed(1)}%`);
-    }, { passive: true });
+    nav.addEventListener("pointerenter", e => { lensTarget(e, true); lens.classList.add("on"); nav.classList.add("lens-on"); });
+    nav.addEventListener("pointermove", e => lensTarget(e, false), { passive: true });
+    nav.addEventListener("pointerleave", () => { lens.classList.remove("on"); nav.classList.remove("lens-on"); });
   }
 
-  // Reflet qui suit le pointeur, boutons magnétiques, cartes inclinables
+  // Moteur commun : chaque élément suivi est lissé image par image (requestAnimationFrame),
+  // donc il colle à la souris en temps réel sans à-coups ni transition CSS qui traîne.
+  const live = new Map();
+  let loop = 0;
+  function tick() {
+    let busy = false;
+    for (const [el, s] of live) {
+      for (const k of ["x", "y", "z"]) s[k] += (s["t" + k] - s[k]) * 0.2;
+      const d = Math.abs(s.tx - s.x) + Math.abs(s.ty - s.y) + Math.abs(s.tz - s.z);
+      if (s.kind === "card")
+        el.style.transform = `perspective(1100px) rotateX(${s.x.toFixed(3)}deg) rotateY(${s.y.toFixed(3)}deg) translate3d(0,${s.z.toFixed(2)}px,0)`;
+      else
+        el.style.transform = `translate3d(${s.x.toFixed(2)}px,${s.y.toFixed(2)}px,0)`;
+      if (d > 0.01) busy = true;
+      else if (!s.tx && !s.ty && !s.tz) { el.style.transform = ""; live.delete(el); }
+    }
+    loop = busy || live.size ? requestAnimationFrame(tick) : 0;
+  }
+  function follow(el, kind, tx, ty, tz = 0) {
+    let s = live.get(el);
+    if (!s) { s = { kind, x: 0, y: 0, z: 0 }; live.set(el, s); }
+    s.tx = tx; s.ty = ty; s.tz = tz;
+    if (!loop) loop = requestAnimationFrame(tick);
+  }
+  const rest = el => { const s = el && live.get(el); if (s) { s.tx = s.ty = s.tz = 0; if (!loop) loop = requestAnimationFrame(tick); } };
+
   let magnet = null, tilted = null;
-  const release = el => { if (el) el.style.translate = ""; };
-  const untilt = el => { if (el) { el.style.setProperty("--rx", "0deg"); el.style.setProperty("--ry", "0deg"); } };
   document.addEventListener("pointermove", e => {
+    // reflet spéculaire : position exacte du curseur sur la surface de verre
     const g = e.target.closest?.(GLASS);
-    if (g) {
+    if (g && g !== nav) {
       const r = g.getBoundingClientRect();
       g.style.setProperty("--gx", `${((e.clientX - r.left) / r.width * 100).toFixed(1)}%`);
       g.style.setProperty("--gy", `${((e.clientY - r.top) / r.height * 100).toFixed(1)}%`);
     }
+    // boutons magnétiques
     const m = MOTION ? e.target.closest?.(".btn,.theme-switch") : null;
-    if (m !== magnet) { release(magnet); magnet = m; }
+    if (m !== magnet) { rest(magnet); magnet = m; }
     if (m) {
       const r = m.getBoundingClientRect();
       const dx = (e.clientX - (r.left + r.width / 2)) / r.width, dy = (e.clientY - (r.top + r.height / 2)) / r.height;
-      m.style.translate = `${(dx * 10).toFixed(1)}px ${(dy * 7).toFixed(1)}px`;
+      follow(m, "magnet", dx * 12, dy * 8);
     }
+    // cartes : inclinaison 3D + liseré lumineux sous le curseur
     const card = e.target.closest?.(".card");
-    if (card !== tilted) { untilt(tilted); tilted = MOTION ? card : null; }
+    if (card !== tilted) { rest(tilted); tilted = MOTION ? card : null; }
     if (card) {
       const r = card.getBoundingClientRect();
       card.style.setProperty("--mx", `${e.clientX - r.left}px`);
       card.style.setProperty("--my", `${e.clientY - r.top}px`);
       if (MOTION) {
         const px = (e.clientX - r.left) / r.width - 0.5, py = (e.clientY - r.top) / r.height - 0.5;
-        card.style.setProperty("--ry", `${(px * 5).toFixed(2)}deg`);
-        card.style.setProperty("--rx", `${(-py * 5).toFixed(2)}deg`);
+        follow(card, "card", -py * 6, px * 6, -4);
       }
     }
   }, { passive: true });
-  document.addEventListener("pointerleave", () => { release(magnet); untilt(tilted); magnet = tilted = null; });
+  document.documentElement.addEventListener("pointerleave", () => { rest(magnet); rest(tilted); magnet = tilted = null; });
+  addEventListener("blur", () => { rest(magnet); rest(tilted); magnet = tilted = null; });
 
-  // Petit rebond « gelée » à l'arrivée sur un bouton
+  // Petit rebond « gelée » à l'arrivée sur un bouton (propriété scale : ne gêne pas le suivi)
   if (MOTION) document.addEventListener("pointerover", e => {
     const b = e.target.closest?.(".btn");
     if (!b || b.contains(e.relatedTarget)) return;
@@ -375,14 +405,14 @@
     if (RM) return;
     const g = e.target.closest?.(".btn,.theme-switch,.filters button,.nav a");
     if (!g) return;
-    const el = g.matches(".nav a") ? ink : g;
-    el.animate([
-      { transform: el === ink ? ink.style.transform : "none" },
-      { transform: `${el === ink ? ink.style.transform : ""} scale(1.1,.88)` },
-      { transform: `${el === ink ? ink.style.transform : ""} scale(.95,1.06)` },
-      { transform: `${el === ink ? ink.style.transform : ""} scale(1.02,.98)` },
-      { transform: el === ink ? ink.style.transform : "none" }
-    ], { duration: 650, easing: "ease-out", composite: "replace" });
+    if (g.matches(".nav a")) {
+      const t = ink.style.transform;
+      ink.animate([{ transform: t }, { transform: `${t} scale(1.1,.88)` }, { transform: `${t} scale(.95,1.06)` },
+                   { transform: `${t} scale(1.02,.98)` }, { transform: t }], { duration: 650, easing: "ease-out" });
+    } else {
+      g.animate([{ scale: "1" }, { scale: "1.1 .88" }, { scale: ".95 1.06" }, { scale: "1.02 .98" }, { scale: "1" }],
+        { duration: 650, easing: "ease-out" });
+    }
   });
 
   /* =========================================================
