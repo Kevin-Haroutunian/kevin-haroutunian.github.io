@@ -105,13 +105,10 @@
     ink.style.width = to.w + "px";
     ink.style.transform = `translateX(${to.x}px)`;
     if (animate && inkPos && !RM && (inkPos.x !== to.x)) {
-      const left = Math.min(inkPos.x, to.x), right = Math.max(inkPos.x + inkPos.w, to.x + to.w);
-      ink.animate([
+        ink.animate([
         { transform: `translateX(${inkPos.x}px)`, width: inkPos.w + "px" },
-        { transform: `translateX(${left}px) scaleY(.82)`, width: (right - left) + "px", offset: .45 },
-        { transform: `translateX(${to.x}px) scaleY(1.08)`, width: to.w + "px", offset: .8 },
         { transform: `translateX(${to.x}px)`, width: to.w + "px" }
-      ], { duration: 750, easing: "cubic-bezier(.5,0,.2,1)" });
+      ], { duration: 650, easing: "cubic-bezier(.22,1,.36,1)" });
     }
     inkPos = to;
   }
@@ -301,16 +298,17 @@
   // Lentille de verre de la barre de navigation : elle suit la souris en continu
   // (ressort amorti), s'aimante vers l'onglet survolé et s'étire selon la vitesse.
   const nav = $(".nav"), lens = $(".nav-lens");
-  const L = { x: 0, w: 0, vx: 0, vw: 0, tx: 0, tw: 0, raf: 0 };
-  function lensStep() {
-    L.vx = (L.vx + (L.tx - L.x) * 0.22) * 0.68;
-    L.vw = (L.vw + (L.tw - L.w) * 0.22) * 0.68;
-    L.x += L.vx; L.w += L.vw;
-    const stretch = Math.min(Math.abs(L.vx) / 30, 0.28);
+  const L = { x: 0, w: 0, tx: 0, tw: 0, raf: 0, t: 0 };
+  // Lissage exponentiel indépendant de la fréquence d'écran : jamais de dépassement, donc aucun rebond
+  const ease = (dt, tau) => 1 - Math.exp(-dt / tau);
+  function lensStep(now) {
+    const dt = Math.min(now - (L.t || now - 16), 64); L.t = now;
+    const k = ease(dt, 110);
+    L.x += (L.tx - L.x) * k; L.w += (L.tw - L.w) * k;
     lens.style.width = L.w.toFixed(2) + "px";
-    lens.style.transform = `translate3d(${L.x.toFixed(2)}px,0,0) scale(${1 + stretch},${1 - stretch * 0.4})`;
-    const moving = Math.abs(L.vx) + Math.abs(L.vw) > 0.02 || Math.abs(L.tx - L.x) + Math.abs(L.tw - L.w) > 0.1;
-    L.raf = moving ? requestAnimationFrame(lensStep) : 0;
+    lens.style.transform = `translate3d(${L.x.toFixed(2)}px,0,0)`;
+    const moving = Math.abs(L.tx - L.x) + Math.abs(L.tw - L.w) > 0.05;
+    L.raf = moving ? requestAnimationFrame(lensStep) : (L.t = 0);
   }
   function lensTarget(e, snap) {
     const nr = nav.getBoundingClientRect(), px = e.clientX - nr.left;
@@ -322,7 +320,7 @@
     const free = px - w / 2;
     L.tw = w;
     L.tx = clamp(a.offsetLeft * 0.6 + free * 0.4, links[0].offsetLeft, nav.clientWidth - w - links[0].offsetLeft);
-    if (snap) { L.x = L.tx; L.w = L.tw; L.vx = L.vw = 0; }
+    if (snap) { L.x = L.tx; L.w = L.tw; }
     const lx = e.clientX - nr.left - L.x, ly = e.clientY - nr.top - lens.offsetTop;
     lens.style.setProperty("--gx", `${clamp(lx / Math.max(L.w, 1) * 100, 0, 100).toFixed(1)}%`);
     lens.style.setProperty("--gy", `${clamp(ly / Math.max(lens.offsetHeight, 1) * 100, 0, 100).toFixed(1)}%`);
@@ -337,11 +335,13 @@
   // Moteur commun : chaque élément suivi est lissé image par image (requestAnimationFrame),
   // donc il colle à la souris en temps réel sans à-coups ni transition CSS qui traîne.
   const live = new Map();
-  let loop = 0;
-  function tick() {
+  let loop = 0, last = 0;
+  function tick(now) {
+    const dt = Math.min(now - (last || now - 16), 64); last = now;
+    const k = ease(dt, 140);
     let busy = false;
     for (const [el, s] of live) {
-      for (const k of ["x", "y", "z"]) s[k] += (s["t" + k] - s[k]) * 0.2;
+      for (const c of ["x", "y", "z"]) s[c] += (s["t" + c] - s[c]) * k;
       const d = Math.abs(s.tx - s.x) + Math.abs(s.ty - s.y) + Math.abs(s.tz - s.z);
       if (s.kind === "card")
         el.style.transform = `perspective(1100px) rotateX(${s.x.toFixed(3)}deg) rotateY(${s.y.toFixed(3)}deg) translate3d(0,${s.z.toFixed(2)}px,0)`;
@@ -350,7 +350,7 @@
       if (d > 0.01) busy = true;
       else if (!s.tx && !s.ty && !s.tz) { el.style.transform = ""; live.delete(el); }
     }
-    loop = busy || live.size ? requestAnimationFrame(tick) : 0;
+    loop = busy || live.size ? requestAnimationFrame(tick) : (last = 0);
   }
   function follow(el, kind, tx, ty, tz = 0) {
     let s = live.get(el);
@@ -392,28 +392,6 @@
   }, { passive: true });
   document.documentElement.addEventListener("pointerleave", () => { rest(magnet); rest(tilted); magnet = tilted = null; });
   addEventListener("blur", () => { rest(magnet); rest(tilted); magnet = tilted = null; });
-
-  // Petit rebond « gelée » à l'arrivée sur un bouton (propriété scale : ne gêne pas le suivi)
-  if (MOTION) document.addEventListener("pointerover", e => {
-    const b = e.target.closest?.(".btn");
-    if (!b || b.contains(e.relatedTarget)) return;
-    b.animate([{ scale: "1" }, { scale: "1.07 0.94" }, { scale: "0.98 1.04" }, { scale: "1.04" }],
-      { duration: 520, easing: "cubic-bezier(.3,.7,.3,1)" });
-  });
-
-  document.addEventListener("pointerdown", e => {
-    if (RM) return;
-    const g = e.target.closest?.(".btn,.theme-switch,.filters button,.nav a");
-    if (!g) return;
-    if (g.matches(".nav a")) {
-      const t = ink.style.transform;
-      ink.animate([{ transform: t }, { transform: `${t} scale(1.1,.88)` }, { transform: `${t} scale(.95,1.06)` },
-                   { transform: `${t} scale(1.02,.98)` }, { transform: t }], { duration: 650, easing: "ease-out" });
-    } else {
-      g.animate([{ scale: "1" }, { scale: "1.1 .88" }, { scale: ".95 1.06" }, { scale: "1.02 .98" }, { scale: "1" }],
-        { duration: 650, easing: "ease-out" });
-    }
-  });
 
   /* =========================================================
      6. Thème jour / nuit (transition en cercle depuis le bouton)
