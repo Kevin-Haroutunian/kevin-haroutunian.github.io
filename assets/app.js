@@ -294,6 +294,46 @@
      5. Liquid glass : reflet qui suit le pointeur + rebond élastique
      ========================================================= */
   const GLASS = ".btn,.nav,.theme-switch,.filters button";
+  const FINE = matchMedia("(hover: hover) and (pointer: fine)").matches;
+  const MOTION = FINE && !RM;
+
+  // Réfraction SVG de l'arrière-plan : seulement sur les navigateurs Chromium (Chrome, Edge, Opera)
+  const ua = navigator.userAgent;
+  if (MOTION && /Chrome|Chromium|Edg\//.test(ua) && !/Firefox|FxiOS|CriOS.*Safari\/6/.test(ua)) root.classList.add("lg-refract");
+
+  // Lentille de verre qui glisse entre les onglets avec un ressort et s'étire selon la vitesse
+  const nav = $(".nav"), lens = $(".nav-lens");
+  const L = { x: 0, w: 0, vx: 0, vw: 0, tx: 0, tw: 0, raf: 0 };
+  function lensStep() {
+    L.vx = (L.vx + (L.tx - L.x) * 0.13) * 0.74;
+    L.vw = (L.vw + (L.tw - L.w) * 0.13) * 0.74;
+    L.x += L.vx; L.w += L.vw;
+    const stretch = Math.min(Math.abs(L.vx) / 38, 0.32);
+    lens.style.width = L.w + "px";
+    lens.style.transform = `translateX(${L.x}px) scale(${1 + stretch}, ${1 - stretch * 0.45})`;
+    const moving = Math.abs(L.vx) + Math.abs(L.vw) > 0.04 || Math.abs(L.tx - L.x) + Math.abs(L.tw - L.w) > 0.2;
+    L.raf = moving ? requestAnimationFrame(lensStep) : 0;
+  }
+  if (MOTION && nav && lens) {
+    nav.addEventListener("pointerover", e => {
+      const a = e.target.closest("a");
+      if (!a) return;
+      L.tx = a.offsetLeft; L.tw = a.offsetWidth;
+      if (!lens.classList.contains("on")) { L.x = L.tx; L.w = L.tw; L.vx = L.vw = 0; lens.classList.add("on"); }
+      if (!L.raf) L.raf = requestAnimationFrame(lensStep);
+    });
+    nav.addEventListener("pointerleave", () => lens.classList.remove("on"));
+    nav.addEventListener("pointermove", e => {
+      const r = lens.getBoundingClientRect();
+      lens.style.setProperty("--gx", `${((e.clientX - r.left) / Math.max(r.width, 1) * 100).toFixed(1)}%`);
+      lens.style.setProperty("--gy", `${((e.clientY - r.top) / Math.max(r.height, 1) * 100).toFixed(1)}%`);
+    }, { passive: true });
+  }
+
+  // Reflet qui suit le pointeur, boutons magnétiques, cartes inclinables
+  let magnet = null, tilted = null;
+  const release = el => { if (el) el.style.translate = ""; };
+  const untilt = el => { if (el) { el.style.setProperty("--rx", "0deg"); el.style.setProperty("--ry", "0deg"); } };
   document.addEventListener("pointermove", e => {
     const g = e.target.closest?.(GLASS);
     if (g) {
@@ -301,13 +341,35 @@
       g.style.setProperty("--gx", `${((e.clientX - r.left) / r.width * 100).toFixed(1)}%`);
       g.style.setProperty("--gy", `${((e.clientY - r.top) / r.height * 100).toFixed(1)}%`);
     }
+    const m = MOTION ? e.target.closest?.(".btn,.theme-switch") : null;
+    if (m !== magnet) { release(magnet); magnet = m; }
+    if (m) {
+      const r = m.getBoundingClientRect();
+      const dx = (e.clientX - (r.left + r.width / 2)) / r.width, dy = (e.clientY - (r.top + r.height / 2)) / r.height;
+      m.style.translate = `${(dx * 10).toFixed(1)}px ${(dy * 7).toFixed(1)}px`;
+    }
     const card = e.target.closest?.(".card");
+    if (card !== tilted) { untilt(tilted); tilted = MOTION ? card : null; }
     if (card) {
       const r = card.getBoundingClientRect();
       card.style.setProperty("--mx", `${e.clientX - r.left}px`);
       card.style.setProperty("--my", `${e.clientY - r.top}px`);
+      if (MOTION) {
+        const px = (e.clientX - r.left) / r.width - 0.5, py = (e.clientY - r.top) / r.height - 0.5;
+        card.style.setProperty("--ry", `${(px * 5).toFixed(2)}deg`);
+        card.style.setProperty("--rx", `${(-py * 5).toFixed(2)}deg`);
+      }
     }
   }, { passive: true });
+  document.addEventListener("pointerleave", () => { release(magnet); untilt(tilted); magnet = tilted = null; });
+
+  // Petit rebond « gelée » à l'arrivée sur un bouton
+  if (MOTION) document.addEventListener("pointerover", e => {
+    const b = e.target.closest?.(".btn");
+    if (!b || b.contains(e.relatedTarget)) return;
+    b.animate([{ scale: "1" }, { scale: "1.07 0.94" }, { scale: "0.98 1.04" }, { scale: "1.04" }],
+      { duration: 520, easing: "cubic-bezier(.3,.7,.3,1)" });
+  });
 
   document.addEventListener("pointerdown", e => {
     if (RM) return;

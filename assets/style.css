@@ -89,7 +89,7 @@ sup{font-size:.6em}
 /* =====================================================================
    LIQUID GLASS (façon iOS) — nav, indicateur, switch, boutons, filtres
    ===================================================================== */
-.nav,.nav-ink,.theme-switch,.ts-knob,.btn,.filters button{
+.nav,.nav-ink,.nav-lens,.theme-switch,.ts-knob,.btn,.filters button{
   --gx:30%;--gy:0%;
   position:relative;isolation:isolate;
   background:linear-gradient(180deg,var(--g-tint),transparent 120%),var(--g-tint);
@@ -103,13 +103,13 @@ sup{font-size:.6em}
     var(--g-shadow);
 }
 /* reflet spéculaire qui suit le doigt / la souris */
-.nav::before,.nav-ink::before,.theme-switch::before,.ts-knob::before,.btn::before,.filters button::before{
+.nav::before,.nav-ink::before,.nav-lens::before,.theme-switch::before,.ts-knob::before,.btn::before,.filters button::before{
   content:"";position:absolute;inset:0;border-radius:inherit;z-index:-1;pointer-events:none;
   background:radial-gradient(120% 90% at var(--gx) var(--gy),var(--g-spec),transparent 55%);
   opacity:.9;transition:opacity .4s;
 }
 /* liseré réfracté sur les bords */
-.nav::after,.nav-ink::after,.theme-switch::after,.ts-knob::after,.btn::after,.filters button::after{
+.nav::after,.nav-ink::after,.nav-lens::after,.theme-switch::after,.ts-knob::after,.btn::after,.filters button::after{
   content:"";position:absolute;inset:0;border-radius:inherit;padding:1px;pointer-events:none;
   background:linear-gradient(135deg,rgba(255,255,255,.75),rgba(255,255,255,0) 35%,rgba(255,255,255,0) 65%,rgba(255,255,255,.4));
   -webkit-mask:linear-gradient(#000 0 0) content-box,linear-gradient(#000 0 0);
@@ -176,7 +176,7 @@ h3{font-size:1.2rem;letter-spacing:-.01em}
   display:inline-flex;align-items:center;gap:.5rem;padding:.9rem 1.6rem;border-radius:999px;border:0;cursor:pointer;
   font:700 .95rem var(--sans);color:var(--text);text-decoration:none;
   background:linear-gradient(135deg,rgba(255,203,87,.42),rgba(255,92,157,.38) 55%,rgba(176,124,255,.38)),var(--g-tint);
-  transition:scale .5s var(--spring);
+  transition:scale .5s var(--spring),translate .7s var(--spring);
 }
 .btn:hover{scale:1.04}
 .btn:active{scale:.96}
@@ -200,13 +200,14 @@ h3{font-size:1.2rem;letter-spacing:-.01em}
   --mx:50%;--my:50%;position:relative;overflow:hidden;
   padding:1.6rem;border-radius:var(--radius);border:1px solid var(--line);
   background:var(--surface);-webkit-backdrop-filter:blur(10px);backdrop-filter:blur(10px);
-  transition:transform .5s var(--ease),border-color .4s;
+  transform:perspective(1100px) rotateX(var(--rx,0deg)) rotateY(var(--ry,0deg)) translateY(var(--lift,0px));
+  transition:transform .7s var(--ease),border-color .4s;
 }
 .card::before{
   content:"";position:absolute;inset:0;opacity:0;transition:opacity .4s;pointer-events:none;
   background:radial-gradient(420px circle at var(--mx) var(--my),color-mix(in srgb,var(--pink) 16%,transparent),transparent 60%);
 }
-.card:hover{transform:translateY(-4px);border-color:color-mix(in srgb,var(--pink) 40%,transparent)}
+.card:hover{--lift:-4px;border-color:color-mix(in srgb,var(--pink) 40%,transparent)}
 .card:hover::before{opacity:1}
 .card h3{margin-bottom:.8rem}
 .card p{margin:0 0 1rem;color:var(--muted)}
@@ -414,4 +415,39 @@ html.rm .cine-mask,html.rm .cine-kicker,html.rm .cine-hint,html.rm .bars{display
 @media (prefers-reduced-motion:reduce){
   *,*::before,*::after{animation:none!important;transition:none!important}
   .js .rv{opacity:1}
+}
+
+/* =====================================================================
+   LIQUID GLASS v2 : réfraction, lentille de navigation, boutons
+   magnétiques, cartes inclinables avec liseré lumineux
+   ===================================================================== */
+.lg-defs{position:absolute;width:0;height:0;overflow:hidden}
+/* réfraction réelle de l'arrière-plan (navigateurs Chromium) */
+.lg-refract :is(.nav,.theme-switch,.btn,.nav-lens){
+  -webkit-backdrop-filter:blur(3px) url(#lg-refract) blur(9px) saturate(200%) brightness(1.06);
+          backdrop-filter:blur(3px) url(#lg-refract) blur(9px) saturate(200%) brightness(1.06);
+}
+/* lentille qui suit la souris dans la barre de navigation */
+.nav-lens{
+  position:absolute;top:.35rem;left:0;height:calc(100% - .7rem);width:0;border-radius:999px;z-index:0;pointer-events:none;
+  opacity:0;transform-origin:center;transition:opacity .45s var(--ease);
+  background:linear-gradient(180deg,rgba(255,255,255,.16),rgba(255,255,255,.04));
+}
+.nav-lens.on{opacity:1}
+[data-theme="day"] .nav-lens{background:linear-gradient(180deg,rgba(255,255,255,.75),rgba(255,255,255,.35))}
+.nav a{transition:color .35s var(--ease),text-shadow .35s}
+.nav a:hover{text-shadow:0 0 18px color-mix(in srgb,var(--pink) 55%,transparent)}
+/* interrupteur jour/nuit : léger magnétisme aussi */
+.theme-switch{transition:translate .7s var(--spring),scale .5s var(--spring)}
+.theme-switch:hover{scale:1.05}
+/* liseré lumineux qui suit la souris sur le bord des cartes */
+.card::after{
+  content:"";position:absolute;inset:0;border-radius:inherit;padding:1px;pointer-events:none;opacity:0;transition:opacity .45s;
+  background:radial-gradient(240px circle at var(--mx) var(--my),color-mix(in srgb,var(--gold) 85%,transparent),color-mix(in srgb,var(--pink) 55%,transparent) 35%,transparent 70%);
+  -webkit-mask:linear-gradient(#000 0 0) content-box,linear-gradient(#000 0 0);-webkit-mask-composite:xor;mask-composite:exclude;
+}
+.card:hover::after{opacity:1}
+@media (hover:none),(prefers-reduced-motion:reduce){
+  .card{transform:none}
+  .nav-lens{display:none}
 }
