@@ -1,0 +1,1067 @@
+<div class="doc-layout">
+<nav class="doc-toc" aria-label="Sommaire"><p>Sommaire</p><ol><li><a href="#m1-contexte-et-objectifs" data-doc-link><span class="n">01</span>Contexte et objectifs</a></li><li><a href="#m1-architecture-du-labo" data-doc-link><span class="n">02</span>Architecture du labo</a></li><li><a href="#m1-pare-feu-pfsense" data-doc-link><span class="n">03</span>Pare-feu pfSense</a></li><li><a href="#m1-installation-de-windows-server-2022" data-doc-link><span class="n">04</span>Installation de Windows
+Server 2022</a></li><li><a href="#m1-active-directory-et-dns" data-doc-link><span class="n">05</span>Active Directory et DNS</a></li><li><a href="#m1-serveur-dhcp" data-doc-link><span class="n">06</span>Serveur DHCP</a></li><li><a href="#m1-structure-de-lannuaire" data-doc-link><span class="n">07</span>Structure de l’annuaire</a></li><li><a href="#m1-stratégies-de-groupe-gpo" data-doc-link><span class="n">08</span>Stratégies de groupe (GPO)</a></li><li><a href="#m1-baselines-de-sécurité-microsoft-et-équivalence-csp" data-doc-link><span class="n">09</span>Baselines de
+sécurité Microsoft et équivalence CSP</a></li><li><a href="#m1-déploiement-du-système-avec-wds" data-doc-link><span class="n">10</span>Déploiement du système avec
+WDS</a></li><li><a href="#m1-jonction-au-domaine-et-tests-de-bout-en-bout" data-doc-link><span class="n">11</span>Jonction au
+domaine et tests de bout en bout</a></li><li><a href="#m1-difficultés-rencontrées-et-solutions" data-doc-link><span class="n">12</span>Difficultés rencontrées et
+solutions</a></li><li><a href="#m1-bilan-et-compétences" data-doc-link><span class="n">13</span>Bilan et compétences</a></li><li><a href="#m1-annexes-scripts-powershell" data-doc-link><span class="n">14</span>Annexes : scripts PowerShell</a></li></ol></nav>
+<div class="doc-main"><header class="d-hero">
+  <p class="d-kicker">Épreuve E6 · Administration des systèmes et des réseaux</p>
+  <h2 class="d-title" id="reader-title">Mission 1 : AD DS, DNS, DHCP, WDS et GPO</h2>
+  <p class="d-lead">J'ai monté un domaine Active Directory complet et isolé, puis déployé un poste par le réseau qui rejoint le domaine et reçoit ses stratégies de groupe. Ce document retrace ma démarche, mes choix et les problèmes que j'ai résolus.</p>
+  <ul class="d-chips"><li>AD DS</li><li>DNS</li><li>DHCP</li><li>WDS / PXE</li><li>GPO</li><li>Baselines</li><li>CSP / Intune</li></ul>
+  <dl class="d-meta"><div><dt>Auteur</dt><dd>Kevin Haroutunian</dd></div><div><dt>Formation</dt><dd>BTS SIO option SISR, 2e année · ESTIAM Paris</dd></div><div><dt>Domaine</dt><dd>kevin.lan · 192.168.210.0/24 (VLAN 210)</dd></div><div><dt>Plateforme</dt><dd>Proxmox VE 9.1 de l'école · VM 209 à 212</dd></div></dl>
+  <div class="d-stats"><div><b>4</b><span>VM</span><small>pare-feu, serveur, 2 clients</small></div><div><b>8</b><span>comptes AD</span><small>6 utilisateurs, 1 admin, 1 service</small></div><div><b>13</b><span>GPO</span><small>5 créées, 8 de baseline importées</small></div><div><b>11</b><span>contrôles</span><small>de bout en bout sur le poste</small></div></div>
+  <a class="btn d-pdf" href="assets/docs/Mission%201.pdf" download>Télécharger le PDF <span aria-hidden="true">↓</span></a>
+</header><div class="doc-content">
+
+
+<h2 id="m1-contexte-et-objectifs"><span class="num">01</span><span class="t">Contexte et objectifs</span></h2>
+<p>J’ai monté de bout en bout une infrastructure Windows complète et
+isolée : un domaine Active Directory <strong>kevin.lan</strong> avec
+DNS, DHCP, déploiement de postes par le réseau (WDS), stratégies de
+groupe et baselines de sécurité Microsoft. Le test final est concluant :
+un poste déployé par PXE a rejoint le domaine, et un utilisateur de la
+Direction s’y connecte en recevant ses GPO.</p>
+<p>Ce travail répond à la <strong>fiche mission 1</strong> de mon BTS
+SIO option SISR à l’ESTIAM Paris. Les objectifs étaient les suivants
+:</p>
+<ol type="1">
+<li>Installer un contrôleur de domaine (AD DS) avec son serveur
+DNS.</li>
+<li>Distribuer les adresses IP avec un serveur DHCP autorisé dans
+l’annuaire.</li>
+<li>Déployer un système d’exploitation par le réseau avec WDS.</li>
+<li>Structurer l’annuaire (OU, groupes, utilisateurs) et appliquer des
+GPO.</li>
+<li>Durcir les machines avec les baselines de sécurité Microsoft et
+expliquer leur équivalent en gestion moderne (CSP / Intune).</li>
+</ol>
+<p>J’ai travaillé sur le serveur <strong>Proxmox VE 9.1</strong> de
+l’école (172.16.1.6), avec mon compte KHARO et le pool POOL-KHARO. Ma
+plage de VM autorisée allait de 200 à 219. Je n’avais pas tous les
+droits : je ne pouvais pas créer de disque, insérer une ISO du stockage
+local ni modifier l’ordre de démarrage. J’ai donc construit le labo par
+<strong>clonage des modèles</strong> de l’école, et ces contraintes ont
+orienté plusieurs choix techniques que je détaille plus bas.</p>
+<p>J’ai réalisé la mission avec l’aide d’un assistant IA (Claude). Il
+pilotait la console Proxmox depuis mon navigateur et préparait les
+scripts PowerShell. J’ai validé chaque étape, et j’ai toujours saisi
+moi-même les mots de passe.</p>
+<h2 id="m1-architecture-du-labo"><span class="num">02</span><span class="t">Architecture du labo</span></h2>
+<p>Mon labo tient dans un réseau isolé,
+<strong>192.168.210.0/24</strong>, sur le VLAN 210 du pont vmbr20 qui
+m’est dédié. Le pare-feu pfSense est la seule porte vers le réseau de
+l’école (vmbr0, 172.16.0.0/16). C’était une règle que je me suis fixée
+dès le départ : aucun serveur DHCP ni WDS ne devait répondre sur le
+réseau de l’école, sinon j’aurais distribué de fausses adresses à toute
+l’ESTIAM.</p>
+<figure class="schema"><img src="assets/docs/mission-1/schema-architecture.webp" width="1344" height="812" loading="lazy" decoding="async" alt="Schéma d’architecture du labo"/></figure>
+<p>Seul pfSense touche les deux réseaux. Le serveur et les clients
+restent dans le VLAN 210, où SRV-AD01 fournit l’annuaire, le DNS, le
+DHCP et le déploiement.</p>
+<div class="d-table"><table>
+
+<thead>
+<tr class="header">
+<th>VM</th>
+<th>Nom</th>
+<th>Système</th>
+<th>Rôle</th>
+<th>Adresse IP</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td>209</td>
+<td><span style="white-space:nowrap">FW-KEVIN</span></td>
+<td>pfSense 2.6</td>
+<td>Pare-feu, passerelle, NAT</td>
+<td>WAN 172.16.1.61 (DHCP école) · LAN 192.168.210.254</td>
+</tr>
+<tr class="even">
+<td>210</td>
+<td><span style="white-space:nowrap">SRV-AD01</span></td>
+<td>Windows Server 2022</td>
+<td>AD DS, DNS, DHCP, WDS</td>
+<td>192.168.210.10 (fixe)</td>
+</tr>
+<tr class="odd">
+<td>212</td>
+<td><span style="white-space:nowrap">PC-WDS02</span></td>
+<td>Windows Server 2022</td>
+<td>Poste client déployé par WDS</td>
+<td>192.168.210.101 (bail DHCP)</td>
+</tr>
+<tr class="even">
+<td>211</td>
+<td><span style="white-space:nowrap">PC-WDS01</span></td>
+<td>Windows 10 (UEFI)</td>
+<td>Premier client, abandonné (pas de PXE en UEFI)</td>
+<td>192.168.210.100 (bail DHCP)</td>
+</tr>
+</tbody>
+</table></div>
+<div class="d-table"><table>
+<thead>
+<tr class="header">
+<th>Paramètre</th>
+<th>Valeur</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td>Domaine</td>
+<td>kevin.lan (NetBIOS : KEVIN)</td>
+</tr>
+<tr class="even">
+<td>Réseau</td>
+<td>192.168.210.0/24, VLAN 210</td>
+</tr>
+<tr class="odd">
+<td>Passerelle</td>
+<td>192.168.210.254 (pfSense)</td>
+</tr>
+<tr class="even">
+<td>DNS des clients</td>
+<td>192.168.210.10 (SRV-AD01)</td>
+</tr>
+<tr class="odd">
+<td>Étendue DHCP</td>
+<td>192.168.210.100 à 192.168.210.200, bail de 8 jours</td>
+</tr>
+</tbody>
+</table></div>
+<h2 id="m1-pare-feu-pfsense"><span class="num">03</span><span class="t">Pare-feu pfSense</span></h2>
+<p>J’ai installé pfSense 2.6 sur la VM 209 avec deux interfaces :
+<strong>vtnet0</strong> (WAN) sur le réseau de l’école, et
+<strong>vtnet1</strong> (LAN) sur mon VLAN 210. Il fait office de
+passerelle et de NAT pour sortir sur Internet.</p>
+<ol type="1">
+<li>J’ai cloné le modèle 104 (pfSense) en VM 209 FW-KEVIN, puis j’ai
+ajouté la seconde carte réseau sur vmbr20 avec le tag 210.</li>
+<li>J’ai suivi l’installateur : acceptation de la licence,
+<em>Install</em>, clavier par défaut, partitionnement <em>Auto (UFS)
+BIOS</em>.</li>
+<li>À la fin, j’ai choisi <em>Reboot</em> <strong>sans éjecter
+l’ISO</strong>. L’ordre de démarrage place le disque en premier, et ma
+première tentative avait échoué justement à cause d’une éjection suivie
+d’un redémarrage forcé (voir <em>Difficultés</em>).</li>
+<li>Dans le menu console, j’ai refusé les VLAN, puis j’ai affecté WAN =
+vtnet0 et LAN = vtnet1.</li>
+<li>Avec l’option 2 (<em>Set interface IP address</em>), j’ai donné au
+LAN l’adresse <strong>192.168.210.254/24</strong>, sans passerelle, sans
+IPv6.</li>
+<li>J’ai répondu <strong>non</strong> à <em>Enable the DHCP server on
+LAN</em>. C’est le serveur Windows qui distribue les adresses, pour
+qu’il puisse aussi enregistrer les clients dans le DNS. Deux serveurs
+DHCP sur le même réseau se feraient concurrence.</li>
+<li>J’ai gardé HTTPS pour l’interface web.</li>
+</ol>
+<p>Le WAN a reçu automatiquement 172.16.1.61 du DHCP de l’école, et le
+LAN affiche bien 192.168.210.254/24.</p>
+<figure><img src="assets/docs/mission-1/00-pfsense-ip-lan.webp" width="1098" height="540" loading="lazy" decoding="async" alt="Adresse LAN de pfSense en cours de saisie"/><figcaption>Saisie de l’adresse LAN 192.168.210.254/24 dans le menu console
+de pfSense.</figcaption></figure>
+<figure><img src="assets/docs/mission-1/01-pfsense-console-lan.webp" width="1098" height="540" loading="lazy" decoding="async" alt="Menu console de pfSense avec WAN et LAN configurés"/><figcaption>Résultat : WAN en DHCP sur le réseau de l’école, LAN en
+192.168.210.254/24, serveur DHCP désactivé.</figcaption></figure>
+<h2 id="m1-installation-de-windows-server-2022"><span class="num">04</span><span class="t">Installation de Windows
+Server 2022</span></h2>
+<p>J’ai installé Windows Server 2022 Standard (expérience de bureau,
+édition d’évaluation) sur la VM 210, renommée <strong>SRV-AD01</strong>,
+avec une IP fixe et les quatre rôles de la mission.</p>
+<ol type="1">
+<li>J’ai cloné le modèle 105 en VM 210, puis j’ai placé sa carte réseau
+sur vmbr20, tag 210.</li>
+<li>Pendant l’installation, l’assistant d’installation de Windows ne
+voyait aucun disque : le contrôleur est un <strong>VirtIO SCSI</strong>,
+que Windows ne connaît pas nativement. J’ai cliqué sur <em>Charger un
+pilote</em> et choisi <code>D:\amd64\2k22\vioscsi.inf</code> sur l’ISO
+virtio-win.</li>
+<li>Une fois Windows installé, il n’y avait toujours aucune carte
+réseau. J’ai installé le paquet complet des pilotes VirtIO :
+<code>msiexec /i D:\virtio-win-gt-x64.msi /qn</code>. La carte <em>Red
+Hat VirtIO Ethernet Adapter</em> est alors apparue.</li>
+<li>J’ai fait la configuration de base en PowerShell :</li>
+</ol>
+<div class="sourceCode" id="m1-cb1"><pre
+class="sourceCode powershell"><code class="sourceCode powershell"><span id="m1-cb1-1">New<span class="op">-</span>NetIPAddress <span class="op">-</span>InterfaceAlias Ethernet <span class="op">-</span>IPAddress 192<span class="op">.</span><span class="fu">168</span><span class="op">.</span><span class="fu">210</span><span class="op">.</span><span class="fu">10</span> <span class="op">-</span>PrefixLength 24 <span class="op">-</span>DefaultGateway 192<span class="op">.</span><span class="fu">168</span><span class="op">.</span><span class="fu">210</span><span class="op">.</span><span class="fu">254</span></span>
+<span id="m1-cb1-2">Set<span class="op">-</span>DnsClientServerAddress <span class="op">-</span>InterfaceAlias Ethernet <span class="op">-</span>ServerAddresses 127<span class="op">.</span><span class="fu">0</span><span class="op">.</span><span class="fu">0</span><span class="op">.</span><span class="fu">1</span></span>
+<span id="m1-cb1-3">Disable<span class="op">-</span>NetAdapterBinding <span class="op">-</span>Name Ethernet <span class="op">-</span>ComponentID ms_tcpip6</span>
+<span id="m1-cb1-4">Set<span class="op">-</span>TimeZone <span class="op">-</span>Id <span class="st">&#39;Romance Standard Time&#39;</span></span>
+<span id="m1-cb1-5">Install<span class="op">-</span>WindowsFeature AD<span class="op">-</span>Domain<span class="op">-</span>Services<span class="op">,</span>DNS<span class="op">,</span>DHCP<span class="op">,</span>WDS <span class="op">-</span>IncludeManagementTools</span>
+<span id="m1-cb1-6"><span class="fu">Rename-Computer</span> <span class="op">-</span>NewName SRV<span class="op">-</span>AD01 <span class="op">-</span>Restart</span></code></pre></div>
+<p>Le ping vers pfSense (192.168.210.254) a répondu en moins d’une
+milliseconde. Les quatre rôles se sont installés sans demander de
+redémarrage. J’ai renommé le serveur <strong>avant</strong> de le
+promouvoir : renommer un contrôleur de domaine après coup est une
+opération délicate.</p>
+<figure><img src="assets/docs/mission-1/02-srv-virtio-carte-reseau.webp" width="941" height="463" loading="lazy" decoding="async" alt="Carte réseau VirtIO reconnue après installation des pilotes"/><figcaption>Après l’installation du paquet virtio-win, la carte « Red Hat
+VirtIO Ethernet Adapter » est active.</figcaption></figure>
+<figure><img src="assets/docs/mission-1/03-srv-roles-installes.webp" width="1254" height="618" loading="lazy" decoding="async" alt="Ping vers pfSense et installation des rôles"/><figcaption>Ping vers la passerelle, puis installation des rôles AD DS, DNS,
+DHCP et WDS : Success, aucun redémarrage requis.</figcaption></figure>
+<h2 id="m1-active-directory-et-dns"><span class="num">05</span><span class="t">Active Directory et DNS</span></h2>
+<p>J’ai créé la forêt et le domaine <strong>kevin.lan</strong> (NetBIOS
+KEVIN) en niveau fonctionnel Windows Server 2016, avec le DNS intégré à
+l’AD. SRV-AD01 en est le premier et seul contrôleur de domaine.</p>
+<div class="sourceCode" id="m1-cb2"><pre
+class="sourceCode powershell"><code class="sourceCode powershell"><span id="m1-cb2-1">Install<span class="op">-</span>ADDSForest <span class="op">-</span>DomainName kevin<span class="op">.</span><span class="fu">lan</span> <span class="op">-</span>DomainNetbiosName KEVIN <span class="op">-</span>InstallDns <span class="op">-</span>ForestMode WinThreshold <span class="op">-</span>DomainMode WinThreshold <span class="op">-</span>Force</span></code></pre></div>
+<p>PowerShell m’a demandé le mot de passe <strong>DSRM</strong>
+(<em>Directory Services Restore Mode</em>). C’est le compte
+administrateur local qui sert à démarrer le contrôleur en mode
+restauration, pour réparer ou restaurer l’annuaire. Le serveur a ensuite
+redémarré seul. Deux avertissements sont normaux à ce stade :</p>
+<ul>
+<li><strong>Algorithmes compatibles Windows NT 4.0</strong> : Windows
+signale qu’il bloque par défaut ce chiffrement faible. C’est une bonne
+chose.</li>
+<li><strong>Délégation DNS impossible</strong> : il n’existe pas de zone
+parente « .lan » sur Internet, puisque c’est un domaine interne.</li>
+</ul>
+<p>J’ai ensuite complété le DNS :</p>
+<div class="sourceCode" id="m1-cb3"><pre
+class="sourceCode powershell"><code class="sourceCode powershell"><span id="m1-cb3-1">Add<span class="op">-</span>DnsServerPrimaryZone <span class="op">-</span>NetworkId 192<span class="op">.</span><span class="fu">168</span><span class="op">.</span><span class="fu">210</span><span class="op">.</span><span class="fu">0</span><span class="op">/</span>24 <span class="op">-</span>ReplicationScope Forest</span>
+<span id="m1-cb3-2">Add<span class="op">-</span>DnsServerResourceRecordA <span class="op">-</span>ZoneName kevin<span class="op">.</span><span class="fu">lan</span> <span class="op">-</span>Name <span class="fu">fw</span> <span class="op">-</span>IPv4Address 192<span class="op">.</span><span class="fu">168</span><span class="op">.</span><span class="fu">210</span><span class="op">.</span><span class="fu">254</span> <span class="op">-</span>CreatePtr</span>
+<span id="m1-cb3-3">Add<span class="op">-</span>DnsServerResourceRecordPtr <span class="op">-</span>ZoneName 210<span class="op">.</span><span class="fu">168</span><span class="op">.</span><span class="fu">192</span><span class="op">.</span><span class="fu">in</span><span class="op">-</span>addr<span class="op">.</span><span class="fu">arpa</span> <span class="op">-</span>Name 10 <span class="op">-</span>PtrDomainName srv<span class="op">-</span>ad01<span class="op">.</span><span class="fu">kevin</span><span class="op">.</span><span class="fu">lan</span></span>
+<span id="m1-cb3-4">Set<span class="op">-</span>DnsServerForwarder <span class="op">-</span>IPAddress 172<span class="op">.</span><span class="fu">16</span><span class="op">.</span><span class="fu">255</span><span class="op">.</span><span class="fu">254</span><span class="op">,</span>1<span class="op">.</span><span class="fu">1</span><span class="op">.</span><span class="fu">1</span><span class="op">.</span><span class="fu">1</span></span></code></pre></div>
+<ul>
+<li><strong>Zone inverse</strong> : elle permet de retrouver un nom à
+partir d’une adresse IP (enregistrements PTR).</li>
+<li><strong>Redirecteurs</strong> : le serveur DNS transmet les noms
+qu’il ne connaît pas (Internet) au DNS de l’école, puis à Cloudflare en
+secours. Au départ, j’avais mis pfSense comme redirecteur, mais son
+résolveur ne répondait pas (voir <em>Difficultés</em>).</li>
+</ul>
+<figure><img src="assets/docs/mission-1/04-promotion-ad-succes.webp" width="1098" height="540" loading="lazy" decoding="async" alt="Création de la forêt kevin.lan réussie"/><figcaption>Promotion terminée : « L’opération s’est déroulée avec succès »,
+puis redémarrage automatique du serveur.</figcaption></figure>
+<h2 id="m1-serveur-dhcp"><span class="num">06</span><span class="t">Serveur DHCP</span></h2>
+<p>Mon serveur DHCP distribue les adresses de <strong>192.168.210.100 à
+192.168.210.200</strong>. Il donne aussi la passerelle, le DNS et le nom
+de domaine, puis inscrit lui-même chaque client dans le DNS. Le premier
+client a reçu 192.168.210.100, le second 192.168.210.101.</p>
+<div class="sourceCode" id="m1-cb4"><pre
+class="sourceCode powershell"><code class="sourceCode powershell"><span id="m1-cb4-1">Add<span class="op">-</span>DhcpServerInDC <span class="op">-</span>DnsName srv<span class="op">-</span>ad01<span class="op">.</span><span class="fu">kevin</span><span class="op">.</span><span class="fu">lan</span> <span class="op">-</span>IPAddress 192<span class="op">.</span><span class="fu">168</span><span class="op">.</span><span class="fu">210</span><span class="op">.</span><span class="fu">10</span></span>
+<span id="m1-cb4-2">Add<span class="op">-</span>DhcpServerSecurityGroup</span>
+<span id="m1-cb4-3">Add<span class="op">-</span>DhcpServerv4Scope <span class="op">-</span>Name LAN<span class="op">-</span>KEVIN <span class="op">-</span>StartRange 192<span class="op">.</span><span class="fu">168</span><span class="op">.</span><span class="fu">210</span><span class="op">.</span><span class="fu">100</span> <span class="op">-</span>EndRange 192<span class="op">.</span><span class="fu">168</span><span class="op">.</span><span class="fu">210</span><span class="op">.</span><span class="fu">200</span> <span class="op">-</span>SubnetMask 255<span class="op">.</span><span class="fu">255</span><span class="op">.</span><span class="fu">255</span><span class="op">.</span><span class="fu">0</span> <span class="op">-</span>LeaseDuration 8<span class="op">.</span><span class="fu">00</span><span class="op">:</span>00<span class="op">:</span>00 <span class="op">-</span>State Active</span>
+<span id="m1-cb4-4">Set<span class="op">-</span>DhcpServerv4OptionValue <span class="op">-</span>ScopeId 192<span class="op">.</span><span class="fu">168</span><span class="op">.</span><span class="fu">210</span><span class="op">.</span><span class="fu">0</span> <span class="op">-</span>Router 192<span class="op">.</span><span class="fu">168</span><span class="op">.</span><span class="fu">210</span><span class="op">.</span><span class="fu">254</span> <span class="op">-</span>DnsServer 192<span class="op">.</span><span class="fu">168</span><span class="op">.</span><span class="fu">210</span><span class="op">.</span><span class="fu">10</span> <span class="op">-</span>DnsDomain kevin<span class="op">.</span><span class="fu">lan</span></span>
+<span id="m1-cb4-5">Set<span class="op">-</span>DhcpServerv4DnsSetting <span class="op">-</span>ScopeId 192<span class="op">.</span><span class="fu">168</span><span class="op">.</span><span class="fu">210</span><span class="op">.</span><span class="fu">0</span> <span class="op">-</span>DynamicUpdates Always <span class="op">-</span>DeleteDnsRRonLeaseExpiry <span class="va">$true</span></span></code></pre></div>
+<div class="d-table"><table>
+
+<thead>
+<tr class="header">
+<th>Élément</th>
+<th>Valeur</th>
+<th>Pourquoi</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td>Autorisation AD</td>
+<td><span style="white-space:nowrap">srv-ad01.kevin.lan</span></td>
+<td>Dans un domaine, un DHCP Windows non autorisé refuse de distribuer.
+Cela empêche un serveur pirate de prendre la main.</td>
+</tr>
+<tr class="even">
+<td>Étendue</td>
+<td>.100 à .200</td>
+<td>Les adresses basses restent libres pour les serveurs en IP fixe
+(.10, .254).</td>
+</tr>
+<tr class="odd">
+<td>Option 003 (routeur)</td>
+<td>192.168.210.254</td>
+<td>Passerelle par défaut : pfSense.</td>
+</tr>
+<tr class="even">
+<td>Option 006 (DNS)</td>
+<td>192.168.210.10</td>
+<td>Les clients doivent interroger le DNS de l’AD pour trouver le
+contrôleur de domaine.</td>
+</tr>
+<tr class="odd">
+<td>Option 015 (domaine)</td>
+<td>kevin.lan</td>
+<td>Suffixe ajouté aux noms courts.</td>
+</tr>
+<tr class="even">
+<td>Mises à jour DNS</td>
+<td>Toujours</td>
+<td>Le DHCP crée les enregistrements A et PTR des clients, y compris
+pendant l’installation.</td>
+</tr>
+</tbody>
+</table></div>
+<p>Le serveur n’a qu’une seule carte réseau, celle du VLAN 210. Le DHCP
+ne peut donc écouter que sur mon réseau isolé, jamais sur celui de
+l’école.</p>
+<figure><img src="assets/docs/mission-1/05-dns-dhcp-ou.webp" width="1254" height="618" loading="lazy" decoding="async" alt="Commandes DNS et DHCP exécutées sans erreur"/><figcaption>Configuration du DNS et du DHCP, puis création des OU, sans
+erreur.</figcaption></figure>
+<figure><img src="assets/docs/mission-1/10-client-bail-dhcp.webp" width="1098" height="327" loading="lazy" decoding="async" alt="Bail DHCP obtenu par le premier client"/><figcaption>Premier test : le client reçoit 192.168.210.100 et joint le
+serveur par ping.</figcaption></figure>
+<h2 id="m1-structure-de-lannuaire"><span class="num">07</span><span class="t">Structure de l’annuaire</span></h2>
+<p>J’ai organisé l’annuaire sous une OU racine <strong>KEVIN</strong>,
+qui sépare les utilisateurs par service, les ordinateurs par type et les
+groupes. Les droits sur le partage suivent la méthode
+<strong>AGDLP</strong> : les comptes vont dans des groupes globaux, ces
+groupes vont dans un groupe de domaine local, et c’est ce dernier qui
+reçoit les permissions.</p>
+<ul>
+<li><strong>KEVIN</strong>
+<ul>
+<li><strong>Utilisateurs</strong> : Direction, Informatique,
+Comptabilite</li>
+<li><strong>Ordinateurs</strong> : Postes, Serveurs</li>
+<li><strong>Groupes</strong> : GG_Direction, GG_Informatique,
+GG_Comptabilite, DL_Commun_RW</li>
+</ul></li>
+</ul>
+<div class="d-table"><table>
+<thead>
+<tr class="header">
+<th>Compte</th>
+<th>Nom</th>
+<th>Service</th>
+<th>Groupe</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td>amartin</td>
+<td>Alice Martin</td>
+<td>Direction</td>
+<td>GG_Direction</td>
+</tr>
+<tr class="even">
+<td>bleroy</td>
+<td>Bruno Leroy</td>
+<td>Direction</td>
+<td>GG_Direction</td>
+</tr>
+<tr class="odd">
+<td>cdurand</td>
+<td>Chloe Durand</td>
+<td>Informatique</td>
+<td>GG_Informatique</td>
+</tr>
+<tr class="even">
+<td>dmoreau</td>
+<td>David Moreau</td>
+<td>Informatique</td>
+<td>GG_Informatique</td>
+</tr>
+<tr class="odd">
+<td>epetit</td>
+<td>Emma Petit</td>
+<td>Comptabilite</td>
+<td>GG_Comptabilite</td>
+</tr>
+<tr class="even">
+<td>fbenali</td>
+<td>Farid Benali</td>
+<td>Comptabilite</td>
+<td>GG_Comptabilite</td>
+</tr>
+<tr class="odd">
+<td>adm.kevin</td>
+<td>Kevin Admin</td>
+<td>Informatique</td>
+<td>Admins du domaine</td>
+</tr>
+<tr class="even">
+<td>svc.wds</td>
+<td>Compte de service WDS</td>
+<td>—</td>
+<td>Utilisateurs du domaine</td>
+</tr>
+</tbody>
+</table></div>
+<p>Quelques choix que je peux justifier :</p>
+<ul>
+<li><strong>redircmp</strong> : j’ai redirigé le conteneur par défaut
+des nouveaux ordinateurs vers l’OU Postes. Un PC joint au domaine reçoit
+ainsi tout de suite les GPO des postes, au lieu d’atterrir dans le
+conteneur Computers, où on ne peut pas lier de GPO.</li>
+<li><strong>adm.kevin</strong> : un compte d’administration nominatif,
+distinct du compte Administrateur intégré. On sait ainsi qui a fait quoi
+dans les journaux.</li>
+<li><strong>Changement à la première connexion</strong> : tous les
+comptes sont créés avec un mot de passe initial que je saisis une seule
+fois, et chacun doit le changer en se connectant.</li>
+<li><strong>Partage Commun</strong> : <code>C:\Partages\Commun</code>,
+partagé en \SRV-AD01\Commun. Les droits NTFS sont <em>Modifier</em> pour
+DL_Commun_RW et <em>Contrôle total</em> pour les administrateurs. J’ai
+coupé l’héritage pour retirer les droits par défaut des
+utilisateurs.</li>
+</ul>
+<figure><img src="assets/docs/mission-1/06-ad-utilisateurs-partage.webp" width="1254" height="618" loading="lazy" decoding="async" alt="Utilisateurs créés dans leurs OU et partage Commun"/><figcaption>Les sept comptes dans leurs OU, le partage Commun et ses droits
+NTFS appliqués.</figcaption></figure>
+<h2 id="m1-stratégies-de-groupe-gpo"><span class="num">08</span><span class="t">Stratégies de groupe (GPO)</span></h2>
+<p>J’ai mis en place une politique de mots de passe et cinq GPO, chacune
+liée au plus près des objets qu’elle vise. Le principe : une GPO par
+besoin, nommée <code>GPO_U_</code> pour les paramètres utilisateur et
+<code>GPO_C_</code> pour les paramètres ordinateur.</p>
+<div class="d-table"><table>
+
+<thead>
+<tr class="header">
+<th>GPO</th>
+<th>Liée à</th>
+<th>Ce qu’elle fait</th>
+<th>Vérifié sur le client</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td>Default Domain Policy</td>
+<td>kevin.lan</td>
+<td>Mots de passe : 12 caractères min., complexité, historique de 12,
+expiration 90 jours. Verrouillage : 15 min après 5 échecs.</td>
+<td>Oui : un compte s’est verrouillé après 5 essais ratés</td>
+</tr>
+<tr class="even">
+<td>GPO_U_Restrictions</td>
+<td>OU Direction et Comptabilite</td>
+<td>Bloque le Panneau de configuration et l’invite de commandes</td>
+<td>Oui : message « Restrictions »</td>
+</tr>
+<tr class="odd">
+<td>GPO_U_FondEcran</td>
+<td>OU Utilisateurs</td>
+<td>Impose le fond d’écran
+<code>\\kevin.lan\NETLOGON\fond\kevin.jpg</code></td>
+<td>Oui (image par défaut de Windows, choisie pour le labo)</td>
+</tr>
+<tr class="even">
+<td>GPO_U_Lecteur_Commun</td>
+<td>OU Utilisateurs</td>
+<td>Monte le lecteur <strong>S:</strong> vers \SRV-AD01\Commun
+(préférence de lecteur)</td>
+<td>Oui : S: « Commun » visible</td>
+</tr>
+<tr class="odd">
+<td>GPO_C_Securite_Postes</td>
+<td>OU Postes</td>
+<td>Verrouillage après 10 min d’inactivité, message légal à l’ouverture
+de session, stockage USB interdit</td>
+<td>Oui : message « KEVIN.LAN - Acces reserve »</td>
+</tr>
+<tr class="even">
+<td>GPO_C_Ouverture_Session_Postes</td>
+<td>OU Postes, ordre 1</td>
+<td>Accorde « Autoriser l’ouverture de session locale » aux
+Administrateurs, aux Opérateurs de sauvegarde et aux Utilisateurs du
+domaine</td>
+<td>Oui : <code>secedit</code> et <code>gpresult</code> sur
+PC-WDS02</td>
+</tr>
+</tbody>
+</table></div>
+<p>Les restrictions ne visent pas l’OU Informatique : le service
+informatique garde ses outils.</p>
+<p>J’ai créé la dernière GPO pendant les tests. Mon poste client tourne
+sous Windows Server, et en interrogeant le poste avec
+<code>secedit</code>, j’ai vu que le droit effectif d’ouverture de
+session locale ne contenait que le groupe Administrateurs. Amartin
+recevait donc <em>« La méthode de connexion que vous utilisez n’est pas
+autorisée »</em>. J’ai lié cette GPO en <strong>ordre 1</strong> pour
+qu’elle passe devant les baselines liées à la même OU. Sur un vrai poste
+Windows 10 ou 11, elle serait inutile.</p>
+<p>J’ai créé les GPO en PowerShell (<code>New-GPO</code>,
+<code>Set-GPRegistryValue</code>, <code>New-GPLink</code>). Pour celles
+qui ne passent pas par le registre, comme le lecteur S: et le droit
+d’ouverture de session, j’ai écrit directement les fichiers dans SYSVOL
+(<code>Drives.xml</code>, <code>GptTmpl.inf</code>) et déclaré
+l’extension côté client correspondante dans l’objet GPO.</p>
+<figure><img src="assets/docs/mission-1/07-gpo-creees.webp" width="1254" height="618" loading="lazy" decoding="async" alt="Liste des GPO créées"/><figcaption>Les GPO créées par script, toutes au statut
+AllSettingsEnabled.</figcaption></figure>
+<figure><img src="assets/docs/mission-1/15-gpo-liees-postes.webp" width="1098" height="174" loading="lazy" decoding="async" alt="GPO liées à l’OU Postes"/><figcaption>GPO héritées par l’OU Postes, avant l’ajout de la GPO d’ouverture
+de session.</figcaption></figure>
+<figure><img src="assets/docs/mission-1/20-gpo-ouverture-session.webp" width="1098" height="416" loading="lazy" decoding="async" alt="Création de la GPO d’ouverture de session"/><figcaption>Création de GPO_C_Ouverture_Session_Postes, liée en premier sur
+l’OU Postes.</figcaption></figure>
+<h2 id="m1-baselines-de-sécurité-microsoft-et-équivalence-csp"><span class="num">09</span><span class="t">Baselines de
+sécurité Microsoft et équivalence CSP</span></h2>
+<p>J’ai importé dans l’AD les 8 GPO de la <strong>baseline Windows
+Server 2022</strong>, téléchargée depuis le Microsoft Security
+Compliance Toolkit. J’en ai lié deux aux OU Postes et Serveurs :
+<em>Member Server</em> et <em>Defender Antivirus</em>.</p>
+<p>Une baseline, c’est l’ensemble des réglages de sécurité que Microsoft
+recommande pour un système : audit, protocoles anciens désactivés,
+restrictions NTLM, Defender, droits des utilisateurs, etc. Elle est
+livrée sous forme de sauvegardes de GPO, accompagnées de rapports et
+d’un tableur qui explique chaque paramètre.</p>
+<div class="sourceCode" id="m1-cb5"><pre
+class="sourceCode powershell"><code class="sourceCode powershell"><span id="m1-cb5-1"><span class="va">$gp</span> <span class="op">=</span> <span class="fu">Get-ChildItem</span> C<span class="op">:</span>\Baselines\WS2022 <span class="op">-</span>Recurse <span class="op">-</span>Directory <span class="op">|</span> <span class="op">?</span> Name <span class="op">-</span>eq <span class="st">&#39;GPOs&#39;</span></span>
+<span id="m1-cb5-2"><span class="fu">Get-ChildItem</span> <span class="va">$gp</span><span class="op">.</span><span class="fu">FullName</span> <span class="op">-</span>Directory <span class="op">|</span> <span class="op">%</span> <span class="op">{</span></span>
+<span id="m1-cb5-3">  <span class="va">$n</span> <span class="op">=</span> <span class="op">([</span>xml<span class="op">](</span><span class="fu">Get-Content</span> <span class="st">&quot;$($_.FullName)\bkupInfo.xml&quot;</span><span class="op">)).</span><span class="fu">BackupInst</span><span class="op">.</span><span class="fu">GPODisplayName</span><span class="op">.</span><span class="fu">InnerText</span></span>
+<span id="m1-cb5-4">  <span class="fu">Import-GPO</span> <span class="op">-</span>BackupId <span class="va">$_</span><span class="op">.</span><span class="fu">Name</span><span class="op">.</span><span class="fu">Trim</span><span class="op">(</span><span class="st">&#39;{}&#39;</span><span class="op">)</span> <span class="op">-</span>Path <span class="va">$gp</span><span class="op">.</span><span class="fu">FullName</span> <span class="op">-</span>TargetName <span class="va">$n</span> <span class="op">-</span>CreateIfNeeded</span>
+<span id="m1-cb5-5"><span class="op">}</span></span></code></pre></div>
+<div class="d-table"><table>
+
+<thead>
+<tr class="header">
+<th>GPO importée</th>
+<th>Liée</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td>MSFT Windows Server 2022 - Member Server</td>
+<td>Oui : OU Postes et Serveurs</td>
+</tr>
+<tr class="even">
+<td>MSFT Windows Server 2022 - Defender Antivirus</td>
+<td>Oui : OU Postes et Serveurs</td>
+</tr>
+<tr class="odd">
+<td>MSFT Windows Server 2022 - Domain Controller</td>
+<td>Non (voir ci-dessous)</td>
+</tr>
+<tr class="even">
+<td>MSFT Windows Server 2022 - Domain Controller Virtualization Based
+Security</td>
+<td>Non</td>
+</tr>
+<tr class="odd">
+<td>MSFT Windows Server 2022 - Member Server Credential Guard</td>
+<td>Non</td>
+</tr>
+<tr class="even">
+<td>MSFT Windows Server 2022 - Domain Security</td>
+<td>Non</td>
+</tr>
+<tr class="odd">
+<td>MSFT Internet Explorer 11 - Computer / User</td>
+<td>Non</td>
+</tr>
+</tbody>
+</table></div>
+<figure><img src="assets/docs/mission-1/14-baselines-importees.webp" width="1098" height="174" loading="lazy" decoding="async" alt="Import des GPO de la baseline Windows Server 2022"/><figcaption>Les 8 GPO de la baseline Windows Server 2022 importées depuis le
+Security Compliance Toolkit.</figcaption></figure>
+<p>Je n’ai <strong>pas lié</strong> la baseline <em>Domain
+Controller</em> à mon unique contrôleur de domaine. En entreprise, on
+applique une baseline d’abord sur un périmètre de test, puis on compare
+avec l’outil <em>Policy Analyzer</em> du même kit avant de généraliser.
+Sur un labo à un seul DC, un réglage trop strict (NTLM, droits de
+connexion) aurait pu me couper l’accès, et je n’avais aucun second
+contrôleur pour réparer.</p>
+<h3 id="m1-équivalence-en-gestion-moderne-csp-et-intune">Équivalence en
+gestion moderne : CSP et Intune</h3>
+<p>Les GPO ne s’appliquent qu’aux machines jointes à un domaine AD, qui
+voient un contrôleur de domaine. Pour des PC gérés dans le cloud (Entra
+ID, télétravail), Windows expose les mêmes réglages sous forme de
+<strong>CSP</strong> (<em>Configuration Service Providers</em>), pilotés
+par un outil MDM comme <strong>Microsoft Intune</strong>.</p>
+<div class="d-table"><table>
+
+<thead>
+<tr class="header">
+<th>Besoin</th>
+<th>Sur site (ce labo)</th>
+<th>En gestion moderne</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td>Baseline de sécurité</td>
+<td>GPO importées depuis le Security Compliance Toolkit</td>
+<td><em>Security baselines</em> d’Intune (Windows, Defender, Edge)</td>
+</tr>
+<tr class="even">
+<td>Politique de mots de passe</td>
+<td>Default Domain Policy</td>
+<td>Politique de conformité et CSP DeviceLock</td>
+</tr>
+<tr class="odd">
+<td>Message légal, verrouillage</td>
+<td>GPO_C_Securite_Postes</td>
+<td>Catalogue de paramètres, CSP LocalPoliciesSecurityOptions</td>
+</tr>
+<tr class="even">
+<td>Blocage USB</td>
+<td>Clé RemovableStorageDevices</td>
+<td>Contrôle d’appareils, CSP Storage / DeviceInstallation</td>
+</tr>
+<tr class="odd">
+<td>Lecteur réseau</td>
+<td>Préférence de GPO</td>
+<td>Script PowerShell Intune ou OneDrive / SharePoint</td>
+</tr>
+<tr class="even">
+<td>Déploiement du système</td>
+<td>WDS + image</td>
+<td>Windows Autopilot</td>
+</tr>
+</tbody>
+</table></div>
+<p>C’est directement lié à mon alternance : je mets en place la MFA et
+je gère une flotte de PC, de téléphones et de tablettes, des appareils
+que l’on gère justement de plus en plus par MDM plutôt que par GPO.</p>
+<h2 id="m1-déploiement-du-système-avec-wds"><span class="num">10</span><span class="t">Déploiement du système avec
+WDS</span></h2>
+<p>J’ai déployé Windows Server 2022 sur une machine vide,
+<strong>PC-WDS02</strong>, uniquement par le réseau : le PC a démarré en
+PXE, chargé WinPE depuis mon serveur, puis installé l’image sans clé USB
+ni ISO.</p>
+<h3 id="m1-configuration-du-serveur-wds">Configuration du serveur WDS</h3>
+<div class="sourceCode" id="m1-cb6"><pre
+class="sourceCode powershell"><code class="sourceCode powershell"><span id="m1-cb6-1">wdsutil <span class="op">/</span>Initialize<span class="op">-</span>Server <span class="op">/</span>RemInst<span class="op">:</span>C<span class="op">:</span>\RemoteInstall</span>
+<span id="m1-cb6-2">wdsutil <span class="op">/</span>Set<span class="op">-</span>Server <span class="op">/</span>AnswerClients<span class="op">:</span>All <span class="op">/</span>UseDHCPPorts<span class="op">:</span>No <span class="op">/</span>DHCPOption60<span class="op">:</span>Yes</span></code></pre></div>
+<p>Comme le DHCP et WDS tournent sur la même machine, ils se
+disputeraient le port UDP 67. J’ai donc demandé à WDS de ne pas
+l’écouter (<code>/UseDHCPPorts:No</code>) et au DHCP d’ajouter
+l’<strong>option 60 « PXEClient »</strong>, qui indique aux clients PXE
+où trouver le serveur de démarrage. Je n’ai pas eu besoin des options 66
+et 67, qui servent quand WDS est sur un autre serveur.</p>
+<h3 id="m1-préparation-des-images-avec-les-pilotes-virtio">Préparation des
+images avec les pilotes VirtIO</h3>
+<p>Sans pilote, l’installation sur une VM Proxmox échoue : WinPE ne voit
+ni le disque ni la carte réseau. J’ai donc injecté les pilotes VirtIO
+hors ligne avec DISM, dans l’image de démarrage <strong>et</strong> dans
+l’image d’installation :</p>
+<div class="sourceCode" id="m1-cb7"><pre
+class="sourceCode powershell"><code class="sourceCode powershell"><span id="m1-cb7-1">dism <span class="op">/</span>Mount<span class="op">-</span>Image <span class="op">/</span>ImageFile<span class="op">:</span>C<span class="op">:</span>\Deploy\boot<span class="op">.</span><span class="fu">wim</span> <span class="op">/</span>Index<span class="op">:</span>2 <span class="op">/</span>MountDir<span class="op">:</span>C<span class="op">:</span>\Deploy\<span class="fu">mount</span></span>
+<span id="m1-cb7-2">dism <span class="op">/</span>Image<span class="op">:</span>C<span class="op">:</span>\Deploy\<span class="fu">mount</span> <span class="op">/</span>Add<span class="op">-</span>Driver <span class="op">/</span>Driver<span class="op">:</span>D<span class="op">:</span>\vioscsi\2k22\amd64 <span class="op">/</span>Driver<span class="op">:</span>D<span class="op">:</span>\NetKVM\2k22\amd64 <span class="op">/</span>Driver<span class="op">:</span>D<span class="op">:</span>\viostor\2k22\amd64</span>
+<span id="m1-cb7-3">dism <span class="op">/</span>Unmount<span class="op">-</span>Image <span class="op">/</span>MountDir<span class="op">:</span>C<span class="op">:</span>\Deploy\<span class="fu">mount</span> <span class="op">/</span>Commit</span></code></pre></div>
+<figure><img src="assets/docs/mission-1/08-dism-pilotes-virtio.webp" width="1254" height="618" loading="lazy" decoding="async" alt="Injection des pilotes VirtIO avec DISM"/><figcaption>DISM ajoute les pilotes NetKVM, vioscsi et viostor dans l’image
+montée.</figcaption></figure>
+<p>J’ai fait la même chose sur l’index 2 de <code>install.wim</code>
+(Standard, expérience de bureau), exporté seul dans
+<code>install-srv2022.wim</code>. Ensuite, je les ai importées : l’image
+de démarrage <em>« WinPE 2022 x64 VirtIO »</em> et l’image
+d’installation <em>« Windows Server 2022 Standard (bureau) »</em> dans
+le groupe <strong>Serveurs</strong>.</p>
+<figure><img src="assets/docs/mission-1/09-wds-images-config.webp" width="1254" height="532" loading="lazy" decoding="async" alt="Images WDS et configuration du serveur"/><figcaption>Une image de démarrage, une image d’installation, et l’option
+DHCP 60 activée.</figcaption></figure>
+<h3
+id="authentification-automatique-avec-un-compte-de-service">Authentification
+automatique avec un compte de service</h3>
+<p>Le client WDS demande un compte du domaine pour lire les images. Je
+ne voulais pas qu’on tape le mot de passe Administrateur sur chaque
+poste. J’ai donc créé un compte de service <strong>svc.wds</strong>,
+simple utilisateur du domaine, avec un mot de passe aléatoire de 24
+caractères généré par le serveur. Personne ne le connaît. Il est inscrit
+dans un fichier de réponse WDS
+(<code>WdsClientUnattend\wdsclient.xml</code>) qui renseigne aussi la
+langue et le clavier français.</p>
+<div class="sourceCode" id="m1-cb8"><pre
+class="sourceCode powershell"><code class="sourceCode powershell"><span id="m1-cb8-1">wdsutil <span class="op">/</span>Set<span class="op">-</span>Server <span class="op">/</span>WdsUnattend <span class="op">/</span>Policy<span class="op">:</span>Enabled <span class="op">/</span>File<span class="op">:</span>WdsClientUnattend\wdsclient<span class="op">.</span><span class="fu">xml</span> <span class="op">/</span>Architecture<span class="op">:</span>x64</span>
+<span id="m1-cb8-2">wdsutil <span class="op">/</span>Set<span class="op">-</span>Server <span class="op">/</span>NewMachineDomainJoin<span class="op">:</span>Yes <span class="op">/</span>NewMachineNamingPolicy<span class="op">:</span>PC<span class="op">-</span>WDS<span class="op">%</span>02<span class="co"># /NewMachineOU /Type:Custom /OU:&quot;OU=Postes,OU=Ordinateurs,OU=KEVIN,DC=kevin,DC=lan&quot;</span></span></code></pre></div>
+<p>Limite connue : ce fichier est lisible par les clients WDS. Le compte
+ne doit donc avoir <strong>aucun privilège</strong> au-delà de la
+lecture des images. C’est le cas ici.</p>
+<h3 id="m1-démarrage-pxe-et-installation">Démarrage PXE et
+installation</h3>
+<ol type="1">
+<li>Mon premier client, PC-WDS01, ne proposait aucune entrée de
+démarrage réseau dans son firmware UEFI. Je n’avais pas les droits
+Proxmox pour changer ses options (voir <em>Difficultés</em>).</li>
+<li>J’ai donc cloné le modèle pfSense, qui démarre en <strong>BIOS
+(SeaBIOS)</strong>, en VM 212 PC-WDS02. Je l’ai placé sur le VLAN 210 et
+j’ai éjecté son ISO.</li>
+<li>Au démarrage, iPXE a obtenu <strong>192.168.210.101</strong> du
+DHCP, puis téléchargé <code>boot\x86\wdsnbp.com</code> depuis
+192.168.210.10. J’ai appuyé sur <strong>F12</strong> pour lancer le
+démarrage réseau.</li>
+<li>Le gestionnaire de démarrage Windows a proposé <em>WinPE 2022 x64
+VirtIO</em>.</li>
+<li>L’assistant de déploiement WDS s’est authentifié seul avec svc.wds
+et m’a directement proposé l’image <em>Windows Server 2022 Standard
+(bureau)</em>.</li>
+<li>Le disque VirtIO de 20 Go est apparu grâce aux pilotes injectés.
+L’installation a duré une dizaine de minutes, et j’ai seulement saisi le
+mot de passe administrateur local à la fin.</li>
+</ol>
+<figure><img src="assets/docs/mission-1/11-pxe-ipxe-wds.webp" width="941" height="463" loading="lazy" decoding="async" alt="Démarrage PXE avec iPXE"/><figcaption>iPXE obtient 192.168.210.101 et télécharge wdsnbp.com depuis
+SRV-AD01.</figcaption></figure>
+<figure><img src="assets/docs/mission-1/12-pxe-boot-manager-wds.webp" width="941" height="463" loading="lazy" decoding="async" alt="Gestionnaire de démarrage Windows servi par WDS"/><figcaption>Le gestionnaire de démarrage propose l’image WinPE 2022 x64
+VirtIO.</figcaption></figure>
+<figure><img src="assets/docs/mission-1/13-wds-choix-image.webp" width="941" height="463" loading="lazy" decoding="async" alt="Choix de l’image dans l’assistant WDS"/><figcaption>Authentification automatique par svc.wds : l’assistant propose
+directement l’image Windows Server 2022.</figcaption></figure>
+<h2 id="m1-jonction-au-domaine-et-tests-de-bout-en-bout"><span class="num">11</span><span class="t">Jonction au
+domaine et tests de bout en bout</span></h2>
+<p>J’ai joint PC-WDS02 au domaine par une <strong>jonction hors
+ligne</strong> (djoin), sans saisir aucun identifiant sur le poste.
+Ensuite, j’ai validé toute la chaîne avec l’utilisatrice amartin : DHCP,
+DNS, AD, GPO et partage.</p>
+<h3 id="m1-jonction-hors-ligne-djoin">Jonction hors ligne (djoin)</h3>
+<p>La jonction classique (<code>Add-Computer</code>) échouait à cause du
+décalage de clavier (voir <em>Difficultés</em>). J’ai donc utilisé la
+méthode prévue pour les déploiements automatisés :</p>
+<ol type="1">
+<li><strong>Sur le serveur</strong>, je crée le compte ordinateur
+directement dans l’OU Postes et j’enregistre les données
+d’approvisionnement dans un fichier :</li>
+</ol>
+<div class="sourceCode" id="m1-cb9"><pre
+class="sourceCode powershell"><code class="sourceCode powershell"><span id="m1-cb9-1">djoin <span class="op">/</span>provision <span class="op">/</span>domain kevin<span class="op">.</span><span class="fu">lan</span> <span class="op">/</span>machine PC<span class="op">-</span>WDS02 <span class="op">/</span>machineou <span class="st">&quot;OU=Postes,OU=Ordinateurs,OU=KEVIN,DC=kevin,DC=lan&quot;</span> <span class="op">/</span>savefile C<span class="op">:</span>\RemoteInstall\Boot\odj<span class="op">.</span><span class="fu">txt</span></span></code></pre></div>
+<ol start="2" type="1">
+<li><strong>Sur le client</strong>, je récupère ce fichier par le TFTP
+du serveur WDS, puis je l’applique. Pour cela, j’installe la
+fonctionnalité TFTP-Client et j’ouvre temporairement le pare-feu pour
+<code>tftp.exe</code> :</li>
+</ol>
+<div class="sourceCode" id="m1-cb10"><pre
+class="sourceCode powershell"><code class="sourceCode powershell"><span id="m1-cb10-1">tftp <span class="op">-</span>i 192<span class="op">.</span><span class="fu">168</span><span class="op">.</span><span class="fu">210</span><span class="op">.</span><span class="fu">10</span> GET boot\odj<span class="op">.</span><span class="fu">txt</span> C<span class="op">:</span>\odj<span class="op">.</span><span class="fu">txt</span></span>
+<span id="m1-cb10-2">djoin <span class="op">/</span>requestODJ <span class="op">/</span>loadfile C<span class="op">:</span>\odj<span class="op">.</span><span class="fu">txt</span> <span class="op">/</span>windowspath <span class="va">$env</span><span class="op">:</span>windir <span class="op">/</span>localos</span></code></pre></div>
+<ol start="3" type="1">
+<li>Je supprime le fichier sur le serveur et sur le client, je retire la
+règle de pare-feu, puis je redémarre. Ce fichier contient le mot de
+passe du compte ordinateur, il ne doit pas traîner.</li>
+</ol>
+<figure><img src="assets/docs/mission-1/16-djoin-provision.webp" width="1098" height="230" loading="lazy" decoding="async" alt="Approvisionnement du compte PC-WDS02 sur le serveur"/><figcaption>djoin crée PC-WDS02 directement dans l’OU Postes.</figcaption></figure>
+<figure><img src="assets/docs/mission-1/17-djoin-client-ok.webp" width="1098" height="285" loading="lazy" decoding="async" alt="Application de la jonction hors ligne sur le client"/><figcaption>Transfert TFTP réussi puis « La demande d’approvisionnement a
+abouti ».</figcaption></figure>
+<p>Après le redémarrage, l’écran de connexion affichait <em>«
+Connectez-vous à KEVIN »</em>.</p>
+<figure><img src="assets/docs/mission-1/18-gpo-message-legal-client.webp" width="1254" height="618" loading="lazy" decoding="async" alt="Message légal imposé par GPO"/><figcaption>Message légal de GPO_C_Securite_Postes, affiché avant chaque
+ouverture de session.</figcaption></figure>
+<figure><img src="assets/docs/mission-1/19-client-connexion-domaine.webp" width="941" height="463" loading="lazy" decoding="async" alt="Écran de connexion au domaine KEVIN"/><figcaption>L’écran de connexion propose « Connectez-vous à KEVIN ».</figcaption></figure>
+<h3 id="m1-résultats-des-tests">Résultats des tests</h3>
+<div class="d-table"><table>
+
+<thead>
+<tr class="header">
+<th>Test</th>
+<th>Résultat attendu</th>
+<th>Résultat obtenu</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td>Bail DHCP du client</td>
+<td>Adresse dans 192.168.210.100-200</td>
+<td>PC-WDS01 : .100, PC-WDS02 : .101</td>
+</tr>
+<tr class="even">
+<td>Inscription DNS dynamique</td>
+<td>pc-wds02.kevin.lan résolu</td>
+<td>192.168.210.101</td>
+</tr>
+<tr class="odd">
+<td>Démarrage PXE</td>
+<td>WinPE chargé depuis SRV-AD01</td>
+<td>OK (wdsnbp.com puis gestionnaire de démarrage)</td>
+</tr>
+<tr class="even">
+<td>Compte ordinateur</td>
+<td>PC-WDS02 dans OU=Postes</td>
+<td>OK (<code>Get-ADComputer</code>)</td>
+</tr>
+<tr class="odd">
+<td>Message légal (GPO_C_Securite_Postes)</td>
+<td>Affiché avant la connexion</td>
+<td>OK</td>
+</tr>
+<tr class="even">
+<td>Ouverture de session d’amartin</td>
+<td>Bureau ouvert</td>
+<td>OK</td>
+</tr>
+<tr class="odd">
+<td>Lecteur S: (GPO_U_Lecteur_Commun)</td>
+<td>« Commun (S:) » monté</td>
+<td>OK</td>
+</tr>
+<tr class="even">
+<td>Panneau de configuration (GPO_U_Restrictions)</td>
+<td>Bloqué pour la Direction</td>
+<td>OK : message « Restrictions »</td>
+</tr>
+<tr class="odd">
+<td>Verrouillage de compte</td>
+<td>Verrouillé après 5 échecs</td>
+<td>OK, déverrouillé avec <code>Unlock-ADAccount</code></td>
+</tr>
+<tr class="even">
+<td>GPO appliquées (<code>gpresult /scope computer</code>)</td>
+<td>GPO des postes et baselines listées</td>
+<td>OK : 5 GPO listées</td>
+</tr>
+<tr class="odd">
+<td>Santé du contrôleur (<code>dcdiag /q</code>)</td>
+<td>Aucune erreur critique</td>
+<td>Deux tests en échec, expliqués ci-dessous</td>
+</tr>
+</tbody>
+</table></div>
+<figure><img src="assets/docs/mission-1/22-client-lecteur-S.webp" width="1254" height="618" loading="lazy" decoding="async" alt="Lecteur S: Commun dans la session d’amartin"/><figcaption>Session d’amartin : le lecteur réseau Commun (S:) est monté par
+la GPO.</figcaption></figure>
+<figure><img src="assets/docs/mission-1/23-client-restriction-panneau.webp" width="1254" height="618" loading="lazy" decoding="async" alt="Panneau de configuration bloqué"/><figcaption>Lancer « control » affiche le message Restrictions :
+GPO_U_Restrictions est appliquée.</figcaption></figure>
+<figure><img src="assets/docs/mission-1/21-gpresult-client.webp" width="1098" height="145" loading="lazy" decoding="async" alt="Résultat de gpresult et secedit sur le client"/><figcaption>Contrôle à distance : droit d’ouverture de session et GPO
+appliquées à PC-WDS02.</figcaption></figure>
+<p><code>dcdiag</code> signale des échecs sur <strong>DFSREvent</strong>
+et <strong>SystemLog</strong>. Ils viennent tous deux de l’arrêt brutal
+des VM du 8 au 10 décembre : le journal contient « arrêt inattendu » et
+« le service DHCP n’a pas pu consulter l’annuaire », parce que le DHCP a
+démarré avant l’AD. Ce sont des événements passés, sans défaut de
+configuration. Les autres tests de <code>dcdiag</code> sont passés, et
+l’autorisation DHCP comme la réplication SYSVOL fonctionnent.</p>
+<figure><img src="assets/docs/mission-1/24-verif-dcdiag-dhcp-dns.webp" width="1245" height="627" loading="lazy" decoding="async" alt="Vérifications dcdiag, DHCP et DNS"/><figcaption>dcdiag, baux DHCP et résolution DNS de
+pc-wds02.kevin.lan.</figcaption></figure>
+<h2 id="m1-difficultés-rencontrées-et-solutions"><span class="num">12</span><span class="t">Difficultés rencontrées et
+solutions</span></h2>
+<p>La plupart de mes problèmes venaient de deux contraintes : mes droits
+limités sur le Proxmox de l’école, et un décalage de clavier entre mon
+Mac (QWERTY) et les VM (AZERTY). Chacun m’a poussé vers une méthode plus
+robuste.</p>
+<div class="d-table"><table>
+
+<thead>
+<tr class="header">
+<th>Problème</th>
+<th>Cause</th>
+<th>Solution retenue</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td>Disque pfSense corrompu après l’installation
+(<code>globals.inc</code> manquant)</td>
+<td>J’avais éjecté l’ISO puis forcé un redémarrage pendant que
+l’installateur finissait d’écrire</td>
+<td>Suppression et nouveau clonage de la VM. Le disque passe déjà en
+premier au démarrage : il suffit de choisir <em>Reboot</em>, sans
+éjecter.</td>
+</tr>
+<tr class="even">
+<td>Impossible de réinsérer une ISO ou de créer une VM vide</td>
+<td>Mon rôle Proxmox n’a ni VM.Config.Disk ni l’accès au stockage local
+des ISO</td>
+<td>Tout construire par clonage des modèles de l’école, qui ont déjà
+leurs ISO</td>
+</tr>
+<tr class="odd">
+<td>Aucun disque, puis aucune carte réseau dans Windows</td>
+<td>Matériel VirtIO, inconnu de Windows</td>
+<td>Pilote vioscsi chargé pendant l’installation, puis paquet
+virtio-win-gt-x64.msi. Pilotes injectés avec DISM dans les images
+WDS.</td>
+</tr>
+<tr class="even">
+<td>Majuscules et chiffres perdus quand l’assistant tapait dans la
+console</td>
+<td>Touche Maj perdue par l’extension, et clavier AZERTY des VM</td>
+<td>Envoi des touches par l’API Proxmox (<code>sendkey</code>), avec une
+table de correspondance AZERTY</td>
+</tr>
+<tr class="odd">
+<td>Mots de passe refusés, compte amartin verrouillé</td>
+<td>Mon clavier est QWERTY, les VM sont en AZERTY : A/Q, Z/W, M et les
+symboles changent de place</td>
+<td>Mots de passe sans ces caractères (lettres fixes, majuscules,
+chiffres). Déverrouillage avec <code>Unlock-ADAccount</code>.</td>
+</tr>
+<tr class="even">
+<td>PC-WDS01 (UEFI) ne démarre pas en PXE</td>
+<td>Firmware UEFI sans entrée réseau, et pas le droit de changer l’ordre
+de démarrage</td>
+<td>Nouveau client en BIOS (SeaBIOS) cloné du modèle 104. iPXE démarre
+sur le réseau quand le disque et le CD sont vides.</td>
+</tr>
+<tr class="odd">
+<td>Service WDS arrêté après l’initialisation : <em>« le mappeur de
+point final n’a plus de point final disponible »</em></td>
+<td>Le service WDSServer ne démarre pas tout seul la première fois</td>
+<td><code>Start-Service WDSServer</code>, puis nouvel import des images
+(et suppression des doublons)</td>
+</tr>
+<tr class="even">
+<td>Internet inaccessible depuis le serveur</td>
+<td>Le résolveur DNS de pfSense ne répondait pas</td>
+<td>Redirecteurs DNS vers le DNS de l’école et 1.1.1.1</td>
+</tr>
+<tr class="odd">
+<td>« La méthode de connexion n’est pas autorisée » pour amartin</td>
+<td>Le poste client est un Windows Server : seul le groupe
+Administrateurs avait le droit de connexion locale</td>
+<td>GPO_C_Ouverture_Session_Postes, liée en ordre 1, puis
+<code>gpupdate</code> lancé à distance par
+<code>Invoke-Command</code></td>
+</tr>
+<tr class="even">
+<td>Mot de passe Administrateur affiché en clair dans la console</td>
+<td>Mot de passe tapé comme une commande après la fin d’une invite</td>
+<td>Historique PowerShell effacé, mot de passe Administrateur changé
+avec une double saisie vérifiée</td>
+</tr>
+</tbody>
+</table></div>
+<p>C’est sans doute la partie la plus formatrice. En entreprise aussi,
+on travaille rarement avec tous les droits, et il faut trouver une
+méthode qui fonctionne dans le cadre donné plutôt que de contourner les
+protections.</p>
+<h2 id="m1-bilan-et-compétences"><span class="num">13</span><span class="t">Bilan et compétences</span></h2>
+<p>Les cinq objectifs de la fiche mission sont atteints. Un poste vierge
+démarre sur le réseau, s’installe seul depuis WDS et rejoint le domaine.
+Ensuite, un utilisateur s’y connecte et reçoit son lecteur réseau, ses
+restrictions et le durcissement de sécurité.</p>
+<div class="d-table"><table>
+
+<thead>
+<tr class="header">
+<th>Bloc du BTS SIO</th>
+<th>Compétence</th>
+<th>Ce que j’ai fait dans cette mission</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td>Bloc 1</td>
+<td>Gérer le patrimoine informatique</td>
+<td>Inventaire des VM, plan d’adressage, nommage des OU, des groupes et
+des GPO</td>
+</tr>
+<tr class="even">
+<td>Bloc 1</td>
+<td>Mettre à disposition des utilisateurs un service informatique</td>
+<td>Comptes, partage Commun, lecteur S:, poste déployé et prêt à
+l’emploi</td>
+</tr>
+<tr class="odd">
+<td>Bloc 1</td>
+<td>Répondre aux incidents et aux demandes d’assistance</td>
+<td>Compte verrouillé, refus de connexion locale, service WDS arrêté,
+DNS externe en panne</td>
+</tr>
+<tr class="even">
+<td>Bloc 2 SISR</td>
+<td>Concevoir une solution d’infrastructure réseau</td>
+<td>Architecture isolée : VLAN 210, pfSense en passerelle, aucun service
+sur le réseau de l’école</td>
+</tr>
+<tr class="odd">
+<td>Bloc 2 SISR</td>
+<td>Installer, tester et déployer une solution d’infrastructure
+réseau</td>
+<td>AD DS, DNS, DHCP, WDS, déploiement PXE, tests de bout en bout</td>
+</tr>
+<tr class="even">
+<td>Bloc 2 SISR</td>
+<td>Exploiter, dépanner et superviser</td>
+<td>dcdiag, gpresult, secedit, journaux d’événements,
+Invoke-Command</td>
+</tr>
+<tr class="odd">
+<td>Bloc 3</td>
+<td>Sécuriser les équipements et les usages des utilisateurs</td>
+<td>Politique de mots de passe, verrouillage, USB bloqué, restrictions,
+message légal</td>
+</tr>
+<tr class="even">
+<td>Bloc 3</td>
+<td>Assurer la cybersécurité d’une infrastructure, d’un système, d’un
+service</td>
+<td>Baselines Microsoft, compte de service sans privilège, compte admin
+nominatif, secrets supprimés après usage</td>
+</tr>
+</tbody>
+</table></div>
+<h3 id="m1-ce-que-je-ferais-en-production">Ce que je ferais en
+production</h3>
+<ul>
+<li><strong>Deux contrôleurs de domaine</strong> au minimum, pour la
+redondance de l’AD, du DNS et du DHCP (basculement DHCP).</li>
+<li><strong>Des postes en Windows 10 ou 11</strong>, plutôt que Windows
+Server comme ici. L’image Windows 10 n’a pas pu être récupérée à cause
+des contraintes de clavier et de droits décrites plus haut.</li>
+<li><strong>Un mot de passe différent par compte</strong>, stocké dans
+un coffre (KeePass, Bitwarden) et renouvelé automatiquement par
+<strong>LAPS</strong> pour les administrateurs locaux. Dans ce labo
+isolé, j’ai volontairement simplifié en utilisant un mot de passe
+commun.</li>
+<li><strong>Des baselines appliquées progressivement</strong> : un
+groupe pilote, puis une comparaison avec Policy Analyzer, avant de les
+lier à tous les postes et aux contrôleurs de domaine.</li>
+<li><strong>Des certificats et des sauvegardes</strong> : sauvegarde de
+l’état du système du contrôleur de domaine, et mot de passe DSRM
+conservé en lieu sûr.</li>
+</ul>
+<h2 id="m1-annexes-scripts-powershell"><span class="num">14</span><span class="t">Annexes : scripts PowerShell</span></h2>
+<p>Voici les deux scripts les plus longs de la mission, tels que je les
+ai exécutés sur SRV-AD01. Les autres commandes figurent dans leurs
+sections. Aucun mot de passe n’y apparaît : ils sont saisis à
+l’exécution avec <code>Read-Host -AsSecureString</code>.</p>
+<h3 id="m1-structure-ad-utilisateurs-et-partage">Structure AD, utilisateurs
+et partage</h3>
+<div class="sourceCode" id="m1-cb11"><pre
+class="sourceCode powershell"><code class="sourceCode powershell"><span id="m1-cb11-1"><span class="co"># Mission 1 - Etape 4 : OU, groupes, utilisateurs, partage</span></span>
+<span id="m1-cb11-2"><span class="va">$d</span> <span class="op">=</span> <span class="st">&quot;DC=kevin,DC=lan&quot;</span></span>
+<span id="m1-cb11-3"><span class="fu">New-ADOrganizationalUnit</span> KEVIN <span class="op">-</span>Path <span class="va">$d</span></span>
+<span id="m1-cb11-4"><span class="va">$k</span> <span class="op">=</span> <span class="st">&quot;OU=KEVIN,$d&quot;</span></span>
+<span id="m1-cb11-5"><span class="kw">foreach</span> <span class="op">(</span><span class="va">$o</span> <span class="kw">in</span> <span class="st">&quot;Utilisateurs&quot;</span><span class="op">,</span><span class="st">&quot;Ordinateurs&quot;</span><span class="op">,</span><span class="st">&quot;Groupes&quot;</span><span class="op">)</span> <span class="op">{</span> <span class="fu">New-ADOrganizationalUnit</span> <span class="va">$o</span> <span class="op">-</span>Path <span class="va">$k</span> <span class="op">}</span></span>
+<span id="m1-cb11-6"><span class="kw">foreach</span> <span class="op">(</span><span class="va">$o</span> <span class="kw">in</span> <span class="st">&quot;Direction&quot;</span><span class="op">,</span><span class="st">&quot;Informatique&quot;</span><span class="op">,</span><span class="st">&quot;Comptabilite&quot;</span><span class="op">)</span> <span class="op">{</span> <span class="fu">New-ADOrganizationalUnit</span> <span class="va">$o</span> <span class="op">-</span>Path <span class="st">&quot;OU=Utilisateurs,$k&quot;</span> <span class="op">}</span></span>
+<span id="m1-cb11-7"><span class="kw">foreach</span> <span class="op">(</span><span class="va">$o</span> <span class="kw">in</span> <span class="st">&quot;Postes&quot;</span><span class="op">,</span><span class="st">&quot;Serveurs&quot;</span><span class="op">)</span> <span class="op">{</span> <span class="fu">New-ADOrganizationalUnit</span> <span class="va">$o</span> <span class="op">-</span>Path <span class="st">&quot;OU=Ordinateurs,$k&quot;</span> <span class="op">}</span></span>
+<span id="m1-cb11-8">redircmp <span class="st">&quot;OU=Postes,OU=Ordinateurs,$k&quot;</span></span>
+<span id="m1-cb11-9"><span class="va">$g</span> <span class="op">=</span> <span class="st">&quot;OU=Groupes,$k&quot;</span></span>
+<span id="m1-cb11-10"><span class="kw">foreach</span> <span class="op">(</span><span class="va">$n</span> <span class="kw">in</span> <span class="st">&quot;GG_Direction&quot;</span><span class="op">,</span><span class="st">&quot;GG_Informatique&quot;</span><span class="op">,</span><span class="st">&quot;GG_Comptabilite&quot;</span><span class="op">)</span> <span class="op">{</span> <span class="fu">New-ADGroup</span> <span class="va">$n</span> <span class="op">-</span>GroupScope Global <span class="op">-</span>Path <span class="va">$g</span> <span class="op">}</span></span>
+<span id="m1-cb11-11"><span class="fu">New-ADGroup</span> DL_Commun_RW <span class="op">-</span>GroupScope DomainLocal <span class="op">-</span>Path <span class="va">$g</span></span>
+<span id="m1-cb11-12"><span class="st">&quot;GG_Direction&quot;</span><span class="op">,</span><span class="st">&quot;GG_Informatique&quot;</span><span class="op">,</span><span class="st">&quot;GG_Comptabilite&quot;</span> <span class="op">|</span> <span class="op">%</span> <span class="op">{</span> <span class="fu">Add-ADGroupMember</span> DL_Commun_RW <span class="op">-</span>Members <span class="va">$_</span> <span class="op">}</span></span>
+<span id="m1-cb11-13"><span class="co"># Mot de passe initial saisi a l&#39;execution (change obligatoire a la premiere connexion)</span></span>
+<span id="m1-cb11-14"><span class="va">$pw</span> <span class="op">=</span> <span class="fu">Read-Host</span> <span class="op">-</span>AsSecureString <span class="st">&quot;Mot de passe initial des utilisateurs&quot;</span></span>
+<span id="m1-cb11-15"><span class="va">$u</span> <span class="op">=</span> @<span class="op">(</span></span>
+<span id="m1-cb11-16"> @<span class="op">(</span><span class="st">&quot;Alice&quot;</span><span class="op">,</span><span class="st">&quot;Martin&quot;</span><span class="op">,</span><span class="st">&quot;amartin&quot;</span><span class="op">,</span><span class="st">&quot;Direction&quot;</span><span class="op">),</span></span>
+<span id="m1-cb11-17"> @<span class="op">(</span><span class="st">&quot;Bruno&quot;</span><span class="op">,</span><span class="st">&quot;Leroy&quot;</span><span class="op">,</span><span class="st">&quot;bleroy&quot;</span><span class="op">,</span><span class="st">&quot;Direction&quot;</span><span class="op">),</span></span>
+<span id="m1-cb11-18"> @<span class="op">(</span><span class="st">&quot;Chloe&quot;</span><span class="op">,</span><span class="st">&quot;Durand&quot;</span><span class="op">,</span><span class="st">&quot;cdurand&quot;</span><span class="op">,</span><span class="st">&quot;Informatique&quot;</span><span class="op">),</span></span>
+<span id="m1-cb11-19"> @<span class="op">(</span><span class="st">&quot;David&quot;</span><span class="op">,</span><span class="st">&quot;Moreau&quot;</span><span class="op">,</span><span class="st">&quot;dmoreau&quot;</span><span class="op">,</span><span class="st">&quot;Informatique&quot;</span><span class="op">),</span></span>
+<span id="m1-cb11-20"> @<span class="op">(</span><span class="st">&quot;Emma&quot;</span><span class="op">,</span><span class="st">&quot;Petit&quot;</span><span class="op">,</span><span class="st">&quot;epetit&quot;</span><span class="op">,</span><span class="st">&quot;Comptabilite&quot;</span><span class="op">),</span></span>
+<span id="m1-cb11-21"> @<span class="op">(</span><span class="st">&quot;Farid&quot;</span><span class="op">,</span><span class="st">&quot;Benali&quot;</span><span class="op">,</span><span class="st">&quot;fbenali&quot;</span><span class="op">,</span><span class="st">&quot;Comptabilite&quot;</span><span class="op">)</span></span>
+<span id="m1-cb11-22"><span class="op">)</span></span>
+<span id="m1-cb11-23"><span class="kw">foreach</span> <span class="op">(</span><span class="va">$x</span> <span class="kw">in</span> <span class="va">$u</span><span class="op">)</span> <span class="op">{</span></span>
+<span id="m1-cb11-24"> <span class="fu">New-ADUser</span> <span class="op">-</span>Name <span class="st">&quot;$($x[0]) $($x[1])&quot;</span> <span class="op">-</span>GivenName <span class="va">$x</span><span class="op">[</span>0<span class="op">]</span> <span class="op">-</span>Surname <span class="va">$x</span><span class="op">[</span>1<span class="op">]</span> <span class="op">-</span>SamAccountName <span class="va">$x</span><span class="op">[</span>2<span class="op">]</span> <span class="op">-</span>UserPrincipalName <span class="st">&quot;$($x[2])@kevin.lan&quot;</span> <span class="op">-</span>Path <span class="st">&quot;OU=$($x[3]),OU=Utilisateurs,$k&quot;</span> <span class="op">-</span>AccountPassword <span class="va">$pw</span> <span class="op">-</span>Enabled <span class="va">$true</span> <span class="op">-</span>ChangePasswordAtLogon <span class="va">$true</span> <span class="op">-</span>Department <span class="va">$x</span><span class="op">[</span>3<span class="op">]</span></span>
+<span id="m1-cb11-25"> <span class="fu">Add-ADGroupMember</span> <span class="st">&quot;GG_$($x[3])&quot;</span> <span class="op">-</span>Members <span class="va">$x</span><span class="op">[</span>2<span class="op">]</span></span>
+<span id="m1-cb11-26"><span class="op">}</span></span>
+<span id="m1-cb11-27"><span class="co"># Compte admin nominatif (separation des privileges)</span></span>
+<span id="m1-cb11-28"><span class="fu">New-ADUser</span> <span class="op">-</span>Name <span class="st">&quot;Kevin Admin&quot;</span> <span class="op">-</span>SamAccountName adm<span class="op">.</span><span class="fu">kevin</span> <span class="op">-</span>UserPrincipalName adm<span class="op">.</span><span class="fu">kevin</span>@kevin<span class="op">.</span><span class="fu">lan</span> <span class="op">-</span>Path <span class="st">&quot;OU=Informatique,OU=Utilisateurs,$k&quot;</span> <span class="op">-</span>AccountPassword <span class="va">$pw</span> <span class="op">-</span>Enabled <span class="va">$true</span> <span class="op">-</span>ChangePasswordAtLogon <span class="va">$true</span></span>
+<span id="m1-cb11-29"><span class="fu">Add-ADGroupMember</span> <span class="st">&quot;Admins du domaine&quot;</span> <span class="op">-</span>Members adm<span class="op">.</span><span class="fu">kevin</span></span>
+<span id="m1-cb11-30"><span class="co"># Partage commun</span></span>
+<span id="m1-cb11-31"><span class="fu">New-Item</span> C<span class="op">:</span>\Partages\Commun <span class="op">-</span>ItemType Directory <span class="op">-</span>Force <span class="op">|</span> <span class="fu">Out-Null</span></span>
+<span id="m1-cb11-32">New<span class="op">-</span>SmbShare <span class="op">-</span>Name Commun <span class="op">-</span>Path C<span class="op">:</span>\Partages\Commun <span class="op">-</span>FullAccess <span class="st">&quot;KEVIN\Admins du domaine&quot;</span> <span class="op">-</span>ChangeAccess <span class="st">&quot;KEVIN\DL_Commun_RW&quot;</span></span>
+<span id="m1-cb11-33">icacls C<span class="op">:</span>\Partages\Commun <span class="op">/</span>inheritance<span class="op">:</span>r <span class="op">/</span>grant <span class="st">&quot;*S-1-5-32-544:(OI)(CI)F&quot;</span> <span class="st">&quot;*S-1-5-18:(OI)(CI)F&quot;</span> <span class="st">&quot;KEVIN\DL_Commun_RW:(OI)(CI)M&quot;</span></span>
+<span id="m1-cb11-34"><span class="fu">Get-ADUser</span> <span class="op">-</span>Filter <span class="op">*</span> <span class="op">-</span>SearchBase <span class="va">$k</span> <span class="op">|</span> <span class="fu">ft</span> Name<span class="op">,</span>SamAccountName<span class="op">,</span>DistinguishedName <span class="op">-</span>a</span></code></pre></div>
+<h3 id="m1-politique-de-mots-de-passe-et-gpo">Politique de mots de passe et
+GPO</h3>
+<div class="sourceCode" id="m1-cb12"><pre
+class="sourceCode powershell"><code class="sourceCode powershell"><span id="m1-cb12-1"><span class="co"># Mission 1 - Etape 5 : strategies de groupe</span></span>
+<span id="m1-cb12-2"><span class="va">$k</span> <span class="op">=</span> <span class="st">&quot;OU=KEVIN,DC=kevin,DC=lan&quot;</span></span>
+<span id="m1-cb12-3"><span class="co"># Politique de mots de passe et de verrouillage (Default Domain Policy)</span></span>
+<span id="m1-cb12-4"><span class="fu">Set-ADDefaultDomainPasswordPolicy</span> kevin<span class="op">.</span><span class="fu">lan</span> <span class="op">-</span>MinPasswordLength 12 <span class="op">-</span>ComplexityEnabled <span class="va">$true</span> <span class="op">-</span>PasswordHistoryCount 12 <span class="op">-</span>MaxPasswordAge 90<span class="op">.</span><span class="fu">00</span><span class="op">:</span>00<span class="op">:</span>00 <span class="op">-</span>MinPasswordAge 1<span class="op">.</span><span class="fu">00</span><span class="op">:</span>00<span class="op">:</span>00 <span class="op">-</span>LockoutThreshold 5 <span class="op">-</span>LockoutDuration 00<span class="op">:</span>15<span class="op">:</span>00 <span class="op">-</span>LockoutObservationWindow 00<span class="op">:</span>15<span class="op">:</span>00</span>
+<span id="m1-cb12-5"></span>
+<span id="m1-cb12-6"><span class="co"># GPO utilisateurs : restrictions (sauf service Informatique)</span></span>
+<span id="m1-cb12-7"><span class="fu">New-GPO</span> GPO_U_Restrictions <span class="op">-</span>Comment <span class="st">&quot;Bloque panneau de configuration et invite de commandes&quot;</span> <span class="op">|</span> <span class="fu">Out-Null</span></span>
+<span id="m1-cb12-8"><span class="fu">Set-GPRegistryValue</span> GPO_U_Restrictions <span class="op">-</span>Key <span class="st">&quot;HKCU\Software\Microsoft\Windows\CurrentVersion\Policies\Explorer&quot;</span> <span class="op">-</span>ValueName NoControlPanel <span class="op">-</span>Type DWord <span class="op">-</span>Value 1 <span class="op">|</span> <span class="fu">Out-Null</span></span>
+<span id="m1-cb12-9"><span class="fu">Set-GPRegistryValue</span> GPO_U_Restrictions <span class="op">-</span>Key <span class="st">&quot;HKCU\Software\Policies\Microsoft\Windows\System&quot;</span> <span class="op">-</span>ValueName DisableCMD <span class="op">-</span>Type DWord <span class="op">-</span>Value 1 <span class="op">|</span> <span class="fu">Out-Null</span></span>
+<span id="m1-cb12-10"><span class="st">&quot;Direction&quot;</span><span class="op">,</span><span class="st">&quot;Comptabilite&quot;</span> <span class="op">|</span> <span class="op">%</span> <span class="op">{</span> <span class="fu">New-GPLink</span> GPO_U_Restrictions <span class="op">-</span>Target <span class="st">&quot;OU=$_,OU=Utilisateurs,$k&quot;</span> <span class="op">|</span> <span class="fu">Out-Null</span> <span class="op">}</span></span>
+<span id="m1-cb12-11"></span>
+<span id="m1-cb12-12"><span class="co"># GPO utilisateurs : fond d&#39;ecran commun</span></span>
+<span id="m1-cb12-13"><span class="fu">New-Item</span> C<span class="op">:</span>\Windows\SYSVOL\domain\scripts\fond <span class="op">-</span>ItemType Directory <span class="op">-</span>Force <span class="op">|</span> <span class="fu">Out-Null</span></span>
+<span id="m1-cb12-14"><span class="fu">Copy-Item</span> C<span class="op">:</span>\Windows\Web\Wallpaper\Windows\img0<span class="op">.</span><span class="fu">jpg</span> C<span class="op">:</span>\Windows\SYSVOL\domain\scripts\fond\kevin<span class="op">.</span><span class="fu">jpg</span></span>
+<span id="m1-cb12-15"><span class="fu">New-GPO</span> GPO_U_FondEcran <span class="op">-</span>Comment <span class="st">&quot;Fond d ecran de l entreprise&quot;</span> <span class="op">|</span> <span class="fu">Out-Null</span></span>
+<span id="m1-cb12-16"><span class="fu">Set-GPRegistryValue</span> GPO_U_FondEcran <span class="op">-</span>Key <span class="st">&quot;HKCU\Software\Microsoft\Windows\CurrentVersion\Policies\System&quot;</span> <span class="op">-</span>ValueName Wallpaper <span class="op">-</span>Type <span class="dt">String</span> <span class="op">-</span>Value <span class="st">&quot;\\kevin.lan\NETLOGON\fond\kevin.jpg&quot;</span> <span class="op">|</span> <span class="fu">Out-Null</span></span>
+<span id="m1-cb12-17"><span class="fu">Set-GPRegistryValue</span> GPO_U_FondEcran <span class="op">-</span>Key <span class="st">&quot;HKCU\Software\Microsoft\Windows\CurrentVersion\Policies\System&quot;</span> <span class="op">-</span>ValueName WallpaperStyle <span class="op">-</span>Type <span class="dt">String</span> <span class="op">-</span>Value <span class="st">&quot;10&quot;</span> <span class="op">|</span> <span class="fu">Out-Null</span></span>
+<span id="m1-cb12-18"><span class="fu">New-GPLink</span> GPO_U_FondEcran <span class="op">-</span>Target <span class="st">&quot;OU=Utilisateurs,$k&quot;</span> <span class="op">|</span> <span class="fu">Out-Null</span></span>
+<span id="m1-cb12-19"></span>
+<span id="m1-cb12-20"><span class="co"># GPO utilisateurs : lecteur reseau S: vers \\SRV-AD01\Commun (preference)</span></span>
+<span id="m1-cb12-21"><span class="va">$gpo</span> <span class="op">=</span> <span class="fu">New-GPO</span> GPO_U_Lecteur_Commun <span class="op">-</span>Comment <span class="st">&quot;Lecteur S: vers le partage Commun&quot;</span></span>
+<span id="m1-cb12-22"><span class="va">$p</span> <span class="op">=</span> <span class="st">&quot;C:\Windows\SYSVOL\domain\Policies\{$($gpo.Id)}\User\Preferences\Drives&quot;</span></span>
+<span id="m1-cb12-23"><span class="fu">New-Item</span> <span class="va">$p</span> <span class="op">-</span>ItemType Directory <span class="op">-</span>Force <span class="op">|</span> <span class="fu">Out-Null</span></span>
+<span id="m1-cb12-24"><span class="va">$xml</span> <span class="op">=</span> <span class="st">&#39;&lt;?xml version=&quot;1.0&quot; encoding=&quot;utf-8&quot;?&gt;&lt;Drives clsid=&quot;{8FDDCC1A-0C3C-43cd-A6B4-71A6DF20DA8C}&quot;&gt;&lt;Drive clsid=&quot;{935D1B74-9CB8-4e3c-9914-7DD559B7A417}&quot; name=&quot;S:&quot; status=&quot;S:&quot; image=&quot;2&quot; changed=&quot;2026-12-04 12:00:00&quot; uid=&quot;{6F1C2D3E-4A5B-4C6D-8E7F-901A2B3C4D5E}&quot;&gt;&lt;Properties action=&quot;U&quot; thisDrive=&quot;NOCHANGE&quot; allDrives=&quot;NOCHANGE&quot; userName=&quot;&quot; path=&quot;\\SRV-AD01\Commun&quot; label=&quot;Commun&quot; persistent=&quot;1&quot; useLetter=&quot;1&quot; letter=&quot;S&quot;/&gt;&lt;/Drive&gt;&lt;/Drives&gt;&#39;</span></span>
+<span id="m1-cb12-25"><span class="fu">Set-Content</span> <span class="st">&quot;$p\Drives.xml&quot;</span> <span class="va">$xml</span> <span class="op">-</span>Encoding UTF8</span>
+<span id="m1-cb12-26"><span class="va">$de</span> <span class="op">=</span> <span class="op">[</span>ADSI<span class="op">]</span><span class="st">&quot;LDAP://CN={$($gpo.Id)},CN=Policies,CN=System,DC=kevin,DC=lan&quot;</span></span>
+<span id="m1-cb12-27"><span class="va">$de</span><span class="op">.</span><span class="fu">Put</span><span class="op">(</span><span class="st">&quot;gPCUserExtensionNames&quot;</span><span class="op">,</span><span class="st">&quot;[{00000000-0000-0000-0000-000000000000}{2EA1A81B-48E5-45E9-8BB7-A6E3AC170006}][{5794DAFD-BE60-433F-88A2-1A31939AC01F}{2EA1A81B-48E5-45E9-8BB7-A6E3AC170006}]&quot;</span><span class="op">)</span></span>
+<span id="m1-cb12-28"><span class="va">$de</span><span class="op">.</span><span class="fu">Put</span><span class="op">(</span><span class="st">&quot;versionNumber&quot;</span><span class="op">,</span>65536<span class="op">);</span> <span class="va">$de</span><span class="op">.</span><span class="fu">SetInfo</span><span class="op">()</span></span>
+<span id="m1-cb12-29"><span class="fu">Set-Content</span> <span class="st">&quot;C:\Windows\SYSVOL\domain\Policies\{$($gpo.Id)}\GPT.INI&quot;</span> @<span class="op">(</span><span class="st">&quot;[General]&quot;</span><span class="op">,</span><span class="st">&quot;Version=65536&quot;</span><span class="op">)</span></span>
+<span id="m1-cb12-30"><span class="fu">New-GPLink</span> GPO_U_Lecteur_Commun <span class="op">-</span>Target <span class="st">&quot;OU=Utilisateurs,$k&quot;</span> <span class="op">|</span> <span class="fu">Out-Null</span></span>
+<span id="m1-cb12-31"></span>
+<span id="m1-cb12-32"><span class="co"># GPO ordinateurs : securite des postes</span></span>
+<span id="m1-cb12-33"><span class="fu">New-GPO</span> GPO_C_Securite_Postes <span class="op">-</span>Comment <span class="st">&quot;Verrouillage auto, message legal, stockage USB bloque&quot;</span> <span class="op">|</span> <span class="fu">Out-Null</span></span>
+<span id="m1-cb12-34"><span class="va">$s</span> <span class="op">=</span> <span class="st">&quot;HKLM\Software\Microsoft\Windows\CurrentVersion\Policies\System&quot;</span></span>
+<span id="m1-cb12-35"><span class="fu">Set-GPRegistryValue</span> GPO_C_Securite_Postes <span class="op">-</span>Key <span class="va">$s</span> <span class="op">-</span>ValueName InactivityTimeoutSecs <span class="op">-</span>Type DWord <span class="op">-</span>Value 600 <span class="op">|</span> <span class="fu">Out-Null</span></span>
+<span id="m1-cb12-36"><span class="fu">Set-GPRegistryValue</span> GPO_C_Securite_Postes <span class="op">-</span>Key <span class="va">$s</span> <span class="op">-</span>ValueName LegalNoticeCaption <span class="op">-</span>Type <span class="dt">String</span> <span class="op">-</span>Value <span class="st">&quot;KEVIN.LAN - Acces reserve&quot;</span> <span class="op">|</span> <span class="fu">Out-Null</span></span>
+<span id="m1-cb12-37"><span class="fu">Set-GPRegistryValue</span> GPO_C_Securite_Postes <span class="op">-</span>Key <span class="va">$s</span> <span class="op">-</span>ValueName LegalNoticeText <span class="op">-</span>Type <span class="dt">String</span> <span class="op">-</span>Value <span class="st">&quot;Ce systeme est reserve aux utilisateurs autorises. Toute activite peut etre journalisee.&quot;</span> <span class="op">|</span> <span class="fu">Out-Null</span></span>
+<span id="m1-cb12-38"><span class="fu">Set-GPRegistryValue</span> GPO_C_Securite_Postes <span class="op">-</span>Key <span class="st">&quot;HKLM\Software\Policies\Microsoft\Windows\RemovableStorageDevices&quot;</span> <span class="op">-</span>ValueName Deny_All <span class="op">-</span>Type DWord <span class="op">-</span>Value 1 <span class="op">|</span> <span class="fu">Out-Null</span></span>
+<span id="m1-cb12-39"><span class="fu">New-GPLink</span> GPO_C_Securite_Postes <span class="op">-</span>Target <span class="st">&quot;OU=Postes,OU=Ordinateurs,$k&quot;</span> <span class="op">|</span> <span class="fu">Out-Null</span></span>
+<span id="m1-cb12-40"></span>
+<span id="m1-cb12-41"><span class="fu">Get-GPO</span> <span class="op">-</span>All <span class="op">|</span> <span class="fu">ft</span> DisplayName<span class="op">,</span>GpoStatus<span class="op">,</span>ModificationTime <span class="op">-</span>a</span></code></pre></div>
+</div>
+<p class="d-end">Fin de la documentation · <a href="assets/docs/Mission%201.pdf" download>version PDF</a></p></div>
+</div>

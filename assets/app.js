@@ -548,7 +548,57 @@
     document.body.style.overflow = "hidden";
     if (!RM) reader.animate([{ opacity: 0, transform: "translateY(30px) scale(.98)" }, { opacity: 1, transform: "none" }], { duration: 500, easing: EXPO });
   }
-  reader.addEventListener("close", () => { document.body.style.overflow = ""; });
+  reader.addEventListener("close", () => {
+    document.body.style.overflow = "";
+    if (reader.classList.contains("doc")) {
+      reader.classList.remove("doc");
+      if (location.hash.includes("/")) history.replaceState(null, "", "#" + location.hash.slice(1).split("/")[0]);
+    }
+  });
+
+  /* ---------- documentation des projets, lue directement sur le site ---------- */
+  const DOCS = { "mission-1": "assets/docs/mission-1.html" };
+  const docCache = {};
+  async function openDoc(id) {
+    if (!DOCS[id]) return;
+    reader.classList.add("doc");
+    if (!reader.open) {
+      reader.showModal();
+      document.body.style.overflow = "hidden";
+      if (!RM) reader.animate([{ opacity: 0, transform: "translateY(30px) scale(.98)" }, { opacity: 1, transform: "none" }], { duration: 500, easing: EXPO });
+    }
+    if (!docCache[id]) {
+      rBody.innerHTML = `<p class="doc-loading">Chargement de la documentation…</p>`;
+      try { docCache[id] = await (await fetch(DOCS[id])).text(); }
+      catch { rBody.innerHTML = `<p class="doc-loading">Impossible de charger la documentation. <a href="assets/docs/Mission%201.pdf">Ouvrir le PDF</a></p>`; return; }
+    }
+    rBody.innerHTML = `<div class="doc-progress" aria-hidden="true"><i></i></div>` + docCache[id];
+    rBody.scrollTop = 0;
+    // sommaire : défilement interne, section en cours surlignée
+    const tocLinks = [...rBody.querySelectorAll("[data-doc-link]")];
+    const heads = tocLinks.map(a => rBody.querySelector(a.getAttribute("href"))).filter(Boolean);
+    const bar = rBody.querySelector(".doc-progress i");
+    const spy = () => {
+      const max = rBody.scrollHeight - rBody.clientHeight;
+      bar.style.transform = `scaleX(${max > 0 ? rBody.scrollTop / max : 0})`;
+      let cur = 0;
+      heads.forEach((h, i) => { if (h.getBoundingClientRect().top < innerHeight * .3) cur = i; });
+      tocLinks.forEach((a, i) => a.classList.toggle("on", i === cur));
+    };
+    rBody.onscroll = spy; spy();
+  }
+  rBody.addEventListener("click", e => {
+    const a = e.target.closest?.('a[href^="#m1-"]');
+    if (!a) return;
+    e.preventDefault();
+    rBody.querySelector(a.getAttribute("href"))?.scrollIntoView({ behavior: RM ? "auto" : "smooth", block: "start" });
+  });
+  function route() {
+    const [r, sub] = location.hash.slice(1).split("/");
+    show(r);
+    if (sub && DOCS[sub]) openDoc(sub);
+    else if (reader.open && reader.classList.contains("doc")) reader.close();
+  }
   reader.addEventListener("click", e => { if (e.target === reader) reader.close(); });   // clic sur le fond
   $("#reader-close").addEventListener("click", () => reader.close());
   document.addEventListener("click", e => {
@@ -559,10 +609,10 @@
   /* ---------- démarrage ---------- */
   $("#year").textContent = new Date().getFullYear();
   layoutMask();
-  addEventListener("hashchange", () => show(location.hash.slice(1)));
+  addEventListener("hashchange", route);
   addEventListener("resize", () => { moveInk(false); paintGradients(); layoutMask(); onScroll(); });
   (document.fonts?.ready || Promise.resolve()).then(() => { paintGradients(); moveInk(false); layoutMask(); onScroll(); });
-  show(location.hash.slice(1));
+  route();
   W.snapDim();
   if (!(current === "accueil" && playTrailer())) revealCineUI();
 })();

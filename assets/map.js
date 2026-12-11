@@ -36,7 +36,7 @@
       title: "Mission 1 : AD DS, DNS, DHCP, WDS et GPO",
       text: "Domaine kevin.lan monté de bout en bout sur le Proxmox de l'école : pare-feu pfSense, contrôleur de domaine, déploiement de Windows par le réseau (PXE/WDS), stratégies de groupe et baselines de sécurité Microsoft.",
       list: ["pfSense, VLAN 210", "AD DS, DNS, DHCP", "WDS : déploiement PXE", "GPO et baselines Windows Server 2022"],
-      link: { href: "assets/docs/Mission%201.pdf", label: "Lire la documentation (PDF)", ext: true }
+      link: { href: "#projets/mission-1", label: "Lire la documentation" }
     },
     {
       id: "reseau", icon: "net", color: "#8a8fa8", lat: 48.8405, lon: 2.3535,
