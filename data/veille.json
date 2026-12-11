@@ -1,19 +1,372 @@
 {
- "updated": "2026-12-10T06:53:15+00:00",
+ "updated": "2026-12-11T06:44:22+00:00",
  "source": "CERT-FR (ANSSI), contenus réutilisés sous Licence Ouverte 2.0 (Etalab)",
  "start": "2026-10-01",
- "checked_until": "2026-12-09",
+ "checked_until": "2026-12-10",
  "log": [
-  "Période analysée : 2026-12-09 → 2026-12-10",
-  "Alerte : 404 bulletins listés",
-  "Avis : 18087 bulletins listés",
-  "22 bulletins détaillés, 22 dans la période",
-  "  2026-12-09 [ 43] CERTFR-2026-ALE-020 Vulnérabilité dans Microsoft .NET",
+  "Période analysée : 2026-12-10 → 2026-12-11",
+  "Alerte : 406 bulletins listés",
+  "Avis : 18096 bulletins listés",
+  "11 bulletins détaillés, 10 dans la période",
+  "  2026-12-10 [ 55] CERTFR-2026-ALE-022 Vulnérabilité dans Cisco Secure Email Gateway",
   "CERT-FR : 1 jour(s) ajouté(s)",
-  "CISA KEV : 1 jour(s) ajouté(s), 33 jours avec des ajouts depuis le 2026-10-01",
-  "Avis CISA : 0 jour(s) ajouté(s)"
+  "CISA KEV : 1 jour(s) ajouté(s), 34 jours avec des ajouts depuis le 2026-10-01",
+  "Avis CISA : 1 jour(s) ajouté(s)"
  ],
  "entries": [
+  {
+   "date": "2026-12-10",
+   "ref": "CERTFR-2026-ALE-022",
+   "kind": "Alerte",
+   "title": "Vulnérabilité dans Cisco Secure Email Gateway",
+   "summary": "Le 9 décembre 2026, Cisco a publié un avis de sécurité concernant la vulnérabilité CVE-2026-131530. Celle-ci affecte Secure Email Gateway et permet à un attaquant non authentifié d'exécuter du code arbitraire à distance avec les droits *root*. Elle se trouve dans le moteur anti-pourriels (*Anti-Spam*). L'éditeur…",
+   "intro": [
+    {
+     "t": "p",
+     "x": "Le 9 décembre 2026, Cisco a publié un avis de sécurité concernant la vulnérabilité CVE-2026-131530. Celle-ci affecte Secure Email Gateway et permet à un attaquant non authentifié d'exécuter du code arbitraire à distance avec les droits *root*. Elle se trouve dans le moteur anti-pourriels (*Anti-Spam*). L'éditeur indique que cette vulnérabilité est activement exploitée."
+    }
+   ],
+   "risks": [
+    "Exécution de code arbitraire à distance"
+   ],
+   "systems": [
+    "Secure Email Gateway avec le filtre anti-pourriels (Anti-Spam) versions antérieures à 3.13.3-118"
+   ],
+   "blocks": [
+    {
+     "t": "p",
+     "x": "## Recherche de compromission Cisco recommande de rechercher la présence du motif `System Security` dans les journaux `system_logs` par le biais de la commande : ```grep \"System Security\" system_logs``` ## Solutions Se référer au bulletin de sécurité de l'éditeur pour l'obtention des correctifs (cf. section Documentation)."
+    }
+   ],
+   "cves": [
+    "CVE-2026-131530"
+   ],
+   "revisions": [
+    {
+     "date": "2026-12-10",
+     "x": "Version initiale"
+    }
+   ],
+   "source": "CERT-FR",
+   "lang": "fr",
+   "credit": "CERT-FR (ANSSI), bulletin CERTFR-2026-ALE-022. Contenu réutilisé sous Licence Ouverte 2.0 (Etalab).",
+   "tags": [
+    "Sécurité",
+    "Réseau"
+   ],
+   "score": 55,
+   "candidates": 10
+  },
+  {
+   "date": "2026-12-10",
+   "ref": "KEV-2026-12-10",
+   "kind": "Catalogue KEV",
+   "source": "CISA",
+   "lang": "en",
+   "title": "4 failles activement exploitées : Fortinet, JetBrains, Microsoft…",
+   "summary": "La CISA a ajouté 4 vulnérabilités activement exploitées à son catalogue KEV : Fortinet FortiAnalyzer and FortiManager (CVE-2026-147577) ; JetBrains TeamCity (CVE-2026-136858) ; Microsoft Windows (CVE-2026-105519) ; Palo Alto Networks PAN-OS (CVE-2026-0342).",
+   "intro": [
+    {
+     "t": "p",
+     "x": "Le catalogue KEV (Known Exploited Vulnerabilities) de la CISA recense les vulnérabilités dont l'exploitation par des attaquants est confirmée. Les agences fédérales américaines doivent les corriger avant la date limite indiquée ; c'est une référence mondiale pour prioriser les correctifs."
+    },
+    {
+     "t": "h",
+     "x": "CVE-2026-147577 : Fortinet FortiAnalyzer and FortiManager"
+    },
+    {
+     "t": "p",
+     "x": "Fortinet FortiAnalyzer and FortiManager Improper Authentication Vulnerability",
+     "l": "en"
+    },
+    {
+     "t": "p",
+     "x": "Fortinet FortiAnalyzer and FortiManager contain an improper authentication vulnerability that allows an unauthenticated attacker to execute administrative commands on the affected device via crafted HTTP or HTTPS requests.",
+     "l": "en"
+    },
+    {
+     "t": "li",
+     "x": "Action requise : Apply mitigations in accordance with vendor instructions, ensuring compliance with CISA’s BOD 26-04 Prioritizing Security Updates Based on Risk (see URL in Notes) guidance and CISA’s “Forensics Triage Requirements” (see URL in Notes). Follow applicable BOD 26-04 guidance for cloud services or discontinue use of the product if mitigations are unavailable. Stakeholders are responsible for evaluating each asset's internet exposure and ensuring adherence to BOD 26-04 patching guidelines."
+    },
+    {
+     "t": "li",
+     "x": "Date limite de correction (agences fédérales américaines) : 13 décembre 2026"
+    },
+    {
+     "t": "li",
+     "x": "Utilisée dans des campagnes de rançongiciel : non connue à ce jour"
+    },
+    {
+     "t": "h",
+     "x": "CVE-2026-136858 : JetBrains TeamCity"
+    },
+    {
+     "t": "p",
+     "x": "JetBrains TeamCity Authorization Bypass Through User-Controlled Key Vulnerability",
+     "l": "en"
+    },
+    {
+     "t": "p",
+     "x": "JetBrains TeamCity On-Premises contains an authorization bypass through user-controlled key vulnerability in build-agent registration that allows an unauthenticated remote attacker to impersonate and take over an authorized build agent. Successful exploitation may allow an attacker to intercept builds, access build secrets, and tamper with build results and artifacts.",
+     "l": "en"
+    },
+    {
+     "t": "li",
+     "x": "Action requise : Apply mitigations in accordance with vendor instructions, ensuring compliance with CISA’s BOD 26-04 Prioritizing Security Updates Based on Risk (see URL in Notes) guidance and CISA’s “Forensics Triage Requirements” (see URL in Notes). Follow applicable BOD 26-04 guidance for cloud services or discontinue use of the product if mitigations are unavailable. Stakeholders are responsible for evaluating each asset's internet exposure and ensuring adherence to BOD 26-04 patching guidelines."
+    },
+    {
+     "t": "li",
+     "x": "Date limite de correction (agences fédérales américaines) : 13 décembre 2026"
+    },
+    {
+     "t": "li",
+     "x": "Utilisée dans des campagnes de rançongiciel : non connue à ce jour"
+    },
+    {
+     "t": "h",
+     "x": "CVE-2026-105519 : Microsoft Windows"
+    },
+    {
+     "t": "p",
+     "x": "Microsoft Windows Improper Resolution of Path Equivalence Vulnerability",
+     "l": "en"
+    },
+    {
+     "t": "p",
+     "x": "Microsoft Windows Internet Information Services (IIS) contains an improper resolution of path equivalence vulnerability that allows an unauthenticated attacker to execute code over a network. Successful exploitation requires an affected application to use ASP.NET Forms authentication and configuration-based access restrictions on a protected endpoint.",
+     "l": "en"
+    },
+    {
+     "t": "li",
+     "x": "Action requise : Apply mitigations in accordance with vendor instructions, ensuring compliance with CISA’s BOD 26-04 Prioritizing Security Updates Based on Risk (see URL in Notes) guidance and CISA’s “Forensics Triage Requirements” (see URL in Notes). Follow applicable BOD 26-04 guidance for cloud services or discontinue use of the product if mitigations are unavailable. Stakeholders are responsible for evaluating each asset's internet exposure and ensuring adherence to BOD 26-04 patching guidelines."
+    },
+    {
+     "t": "li",
+     "x": "Date limite de correction (agences fédérales américaines) : 13 décembre 2026"
+    },
+    {
+     "t": "li",
+     "x": "Utilisée dans des campagnes de rançongiciel : non connue à ce jour"
+    },
+    {
+     "t": "h",
+     "x": "CVE-2026-0342 : Palo Alto Networks PAN-OS"
+    },
+    {
+     "t": "p",
+     "x": "Palo Alto PAN-OS Improper Verification of Cryptographic Signature Vulnerability",
+     "l": "en"
+    },
+    {
+     "t": "p",
+     "x": "Palo Alto Networks PAN-OS contains an improper verification of cryptographic signature vulnerability in SAML authentication that allows an unauthenticated attacker to cause a denial of service or cause the affected firewall to make unauthorized requests to internal services.",
+     "l": "en"
+    },
+    {
+     "t": "li",
+     "x": "Action requise : Apply mitigations in accordance with vendor instructions, ensuring compliance with CISA’s BOD 26-04 Prioritizing Security Updates Based on Risk (see URL in Notes) guidance and CISA’s “Forensics Triage Requirements” (see URL in Notes). Follow applicable BOD 26-04 guidance for cloud services or discontinue use of the product if mitigations are unavailable. Stakeholders are responsible for evaluating each asset's internet exposure and ensuring adherence to BOD 26-04 patching guidelines."
+    },
+    {
+     "t": "li",
+     "x": "Date limite de correction (agences fédérales américaines) : 24 décembre 2026"
+    },
+    {
+     "t": "li",
+     "x": "Utilisée dans des campagnes de rançongiciel : non connue à ce jour"
+    }
+   ],
+   "blocks": [],
+   "risks": [
+    "Exploitation active confirmée"
+   ],
+   "systems": [
+    "Fortinet FortiAnalyzer and FortiManager",
+    "JetBrains TeamCity",
+    "Microsoft Windows",
+    "Palo Alto Networks PAN-OS"
+   ],
+   "cves": [
+    "CVE-2026-147577",
+    "CVE-2026-136858",
+    "CVE-2026-105519",
+    "CVE-2026-0342"
+   ],
+   "revisions": [],
+   "credit": "CISA (Cybersecurity and Infrastructure Security Agency, États-Unis). Œuvre du gouvernement américain, domaine public. Catalogue Known Exploited Vulnerabilities.",
+   "score": 52,
+   "tags": [
+    "Sécurité",
+    "Réseau",
+    "Système"
+   ],
+   "candidates": 4
+  },
+  {
+   "date": "2026-12-10",
+   "ref": "CRITICAL-VULNERABILITY-IMPACTING-ASPNET-",
+   "kind": "Alerte CISA",
+   "source": "CISA",
+   "lang": "en",
+   "title": "Critical Vulnerability Impacting ASP.NET and .NET Framework Requires Immediate Patching",
+   "summary": "CISA strongly urges organizations to patch a critical vulnerability affecting ASP.NET on Microsoft .NET Framework hosted on Internet Information Services (IIS). CVE-2026-142748, known as “NemesIIS,” is a code-injection vulnerability that can allow unauthenticated remote code execution by sending a specially crafted…",
+   "intro": [],
+   "blocks": [
+    {
+     "t": "p",
+     "x": "Release Date",
+     "l": "en"
+    },
+    {
+     "t": "p",
+     "x": "December 10, 2026",
+     "l": "en"
+    },
+    {
+     "t": "h",
+     "x": "Purpose",
+     "l": "en"
+    },
+    {
+     "t": "p",
+     "x": "CISA strongly urges organizations to patch a critical vulnerability affecting ASP.NET on Microsoft .NET Framework hosted on Internet Information Services (IIS). CVE-2026-142748, known as “NemesIIS,” is a code-injection vulnerability that can allow unauthenticated remote code execution by sending a specially crafted HTTP request to an affected IIS/ASP.NET server, including default applications. Successful exploitation of this vulnerability could result in cyber threat actors stealing data and causing disruptions to online services. This vulnerability is present in the following .NET Framework versions, depending on the underlying Windows release: .NET Framework 3.5, 4.6.2, 4.7, 4.7.1, 4.7.2, 4.8, and 4.8.1. Consult Microsoft’s guidance, .NET Framework Remote Code Execution Vulnerability, for additional information on identifying affected versions and security updates.",
+     "l": "en"
+    },
+    {
+     "t": "p",
+     "x": "CISA added CVE-2026-142748 to its Known Exploited Vulnerabilities (KEV) Catalog on Dec. 9, 2026.",
+     "l": "en"
+    },
+    {
+     "t": "h",
+     "x": "Actions to Take",
+     "l": "en"
+    },
+    {
+     "t": "p",
+     "x": "CISA urges organizations to immediately take the following actions to help defend their networks:",
+     "l": "en"
+    },
+    {
+     "t": "li",
+     "x": "Apply Dec. 8, 2026 .NET Framework security updates and restart affected systems, prioritizing internet-facing IIS servers (including hosts with default IIS/ASP.NET configurations). After restarting, verify the security updates are properly installed and the .NET Framework version is correct.",
+     "l": "en"
+    },
+    {
+     "t": "li",
+     "x": "If unable to patch immediately, consider restricting access to internet-facing IIS servers where possible by configuring web application firewall (WAF) rules to block known exploitation attempts. Consult Microsoft’s Addressing CVE-2026-142748: upgrade guidance and Azure WAF mitigations for additional guidance.",
+     "l": "en"
+    },
+    {
+     "t": "li",
+     "x": "Note: WAF rules are a temporary compensating control and do not replace patching.",
+     "l": "en"
+    },
+    {
+     "t": "li",
+     "x": "Identify third-party applications using vulnerable ASP.NET and apply vendor updates when available.",
+     "l": "en"
+    },
+    {
+     "t": "li",
+     "x": "The vulnerability affects the underlying ASP.NET runtime compilation pipeline, meaning it impacts any dependent third-party applications or web frameworks.",
+     "l": "en"
+    },
+    {
+     "t": "li",
+     "x": "After applying patches on internet-facing or potentially exposed IIS servers, rotate ASP.NET machine keys and then restart IIS (or the host) to apply the change.",
+     "l": "en"
+    },
+    {
+     "t": "li",
+     "x": "Monitor for signs of exploitation. Review WAF, reverse-proxy, and IIS logs (including HTTPERR logs) for anomalous HTTP requests containing encoded quotation marks, Unicode punctuation variants, or line separators in URL paths.",
+     "l": "en"
+    },
+    {
+     "t": "h",
+     "x": "Resources",
+     "l": "en"
+    },
+    {
+     "t": "p",
+     "x": "CISA recommends organizations review the following resources and apply necessary updates:",
+     "l": "en"
+    },
+    {
+     "t": "li",
+     "x": "Canadian Centre for Cyber Security (Cyber Centre): Critical vulnerability impacting Microsoft .NET Framework and ASP.NET",
+     "l": "en"
+    },
+    {
+     "t": "li",
+     "x": "New Zealand National Cyber Security Centre (NCSC-NZ): CVE-2026-142748 affecting .NET Framework ASP.NET",
+     "l": "en"
+    },
+    {
+     "t": "li",
+     "x": "United Kingdom National Cyber Security Centre (NCSC-UK): Active exploitation of vulnerability affecting Microsoft .NET Framework ASP.NET",
+     "l": "en"
+    },
+    {
+     "t": "li",
+     "x": "Searchlight Labs: NemesIIS: The Path to RCE in Microsoft IIS",
+     "l": "en"
+    },
+    {
+     "t": "li",
+     "x": "Huntress: Exploitation of NemesIIS (CVE-2026-142748) Targets IIS Servers Running ASP.NET",
+     "l": "en"
+    },
+    {
+     "t": "li",
+     "x": "Aikido: NemesIIS: Critical IIS and ASP.NET RCE, affected versions and how to fix it",
+     "l": "en"
+    },
+    {
+     "t": "li",
+     "x": "VulnCheck: CVE-2026-142748: Microsoft .NET Framework RCE Analysis",
+     "l": "en"
+    },
+    {
+     "t": "li",
+     "x": "Tenable: CVE-2026-142748 (NemesIIS): Frequently Asked Questions About Remote Code Execution in Microsoft IIS and ASP.NET Framework",
+     "l": "en"
+    },
+    {
+     "t": "li",
+     "x": "Wiz: NemesIIS - Critical ASP.NET Remote Code Execution Vulnerability (CVE-2026-142748): Everything you need to know",
+     "l": "en"
+    },
+    {
+     "t": "li",
+     "x": "Rapid7: NemesIIS (CVE-2026-142748): Critical Unauthenticated Remote Code Execution In Microsoft .NET Framework",
+     "l": "en"
+    },
+    {
+     "t": "h",
+     "x": "Disclaimer",
+     "l": "en"
+    },
+    {
+     "t": "p",
+     "x": "The information in this report is being provided “as is” for informational purposes only. CISA does not endorse any commercial entity, product, company, or service, including any entities, products, or services linked within this document. Any reference to specific commercial entities, products, processes, or services by service mark, trademark, manufacturer, or otherwise, does not constitute or imply endorsement, recommendation, or favoring by CISA.",
+     "l": "en"
+    }
+   ],
+   "risks": [],
+   "systems": [],
+   "cves": [
+    "CVE-2026-142748"
+   ],
+   "revisions": [],
+   "credit": "CISA (Cybersecurity and Infrastructure Security Agency, États-Unis). Œuvre du gouvernement américain, domaine public.",
+   "score": 26,
+   "tags": [
+    "Sécurité",
+    "Réseau",
+    "Système"
+   ],
+   "candidates": 8
+  },
   {
    "date": "2026-12-09",
    "ref": "KEV-2026-12-09",
@@ -181,12 +534,13 @@
     },
     {
      "t": "li",
-     "x": "Utilisée dans des campagnes de rançongiciel : non connue à ce jour"
+     "x": "Utilisée dans des campagnes de rançongiciel : oui"
     }
    ],
    "blocks": [],
    "risks": [
-    "Exploitation active confirmée"
+    "Exploitation active confirmée",
+    "Utilisée par des rançongiciels"
    ],
    "systems": [
     "Cisco Secure Email Gateway",
@@ -206,7 +560,7 @@
    ],
    "revisions": [],
    "credit": "CISA (Cybersecurity and Infrastructure Security Agency, États-Unis). Œuvre du gouvernement américain, domaine public. Catalogue Known Exploited Vulnerabilities.",
-   "score": 53,
+   "score": 59,
    "tags": [
     "Sécurité",
     "Système",
