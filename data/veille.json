@@ -1,19 +1,156 @@
 {
- "updated": "2026-12-11T06:44:22+00:00",
+ "updated": "2026-12-12T06:35:43+00:00",
  "source": "CERT-FR (ANSSI), contenus réutilisés sous Licence Ouverte 2.0 (Etalab)",
  "start": "2026-10-01",
- "checked_until": "2026-12-10",
+ "checked_until": "2026-12-11",
  "log": [
-  "Période analysée : 2026-12-10 → 2026-12-11",
+  "Période analysée : 2026-12-11 → 2026-12-12",
   "Alerte : 406 bulletins listés",
-  "Avis : 18096 bulletins listés",
-  "11 bulletins détaillés, 10 dans la période",
-  "  2026-12-10 [ 55] CERTFR-2026-ALE-022 Vulnérabilité dans Cisco Secure Email Gateway",
+  "Avis : 18111 bulletins listés",
+  "18 bulletins détaillés, 15 dans la période",
+  "  2026-12-11 [ 41] CERTFR-2026-AVI-1724 Multiples vulnérabilités dans les produits Citrix",
   "CERT-FR : 1 jour(s) ajouté(s)",
-  "CISA KEV : 1 jour(s) ajouté(s), 34 jours avec des ajouts depuis le 2026-10-01",
-  "Avis CISA : 1 jour(s) ajouté(s)"
+  "CISA KEV : 1 jour(s) ajouté(s), 35 jours avec des ajouts depuis le 2026-10-01",
+  "Avis CISA : 0 jour(s) ajouté(s)"
  ],
  "entries": [
+  {
+   "date": "2026-12-11",
+   "ref": "CERTFR-2026-AVI-1724",
+   "kind": "Avis",
+   "title": "Multiples vulnérabilités dans les produits Citrix",
+   "summary": "De multiples vulnérabilités ont été découvertes dans les produits Citrix. Certaines d'entre elles permettent à un attaquant de provoquer une exécution de code arbitraire à distance, une élévation de privilèges et un déni de service à distance.",
+   "intro": [
+    {
+     "t": "p",
+     "x": "De multiples vulnérabilités ont été découvertes dans les produits Citrix. Certaines d'entre elles permettent à un attaquant de provoquer une exécution de code arbitraire à distance, une élévation de privilèges et un déni de service à distance."
+    }
+   ],
+   "risks": [
+    "Déni de service à distance",
+    "Exécution de code arbitraire à distance",
+    "Non spécifié par l'éditeur",
+    "Contournement de la politique de sécurité",
+    "Élévation de privilèges"
+   ],
+   "systems": [
+    "Citrix NetScaler ADC versions 13.1.x antérieures à 13.1-64.43",
+    "Citrix NetScaler SVM versions 13.1.x antérieures à 13.1-64.43",
+    "NetScaler Console versions 14.1.x antérieures à 14.1-74.36",
+    "NetScaler Gateway versions 14.1.x antérieures à 14.1-73.64",
+    "Citrix NetScaler SVM versions 14.1.x antérieures à 14.1-73.64",
+    "Citrix NetScaler ADC FIPS versions antérieures à 14.1-73.64 FIPS",
+    "Citrix NetScaler ADC FIPS et NDcPP versions antérieures à 13.1-37.296",
+    "Citrix NetScaler ADC versions 14.1.x antérieures à 14.1-73.64",
+    "EPA Clients pour Linux versions antérieures à 26.12.2",
+    "SecurAccess Client pour Windows versions antérieures à 26.12.1.5",
+    "SecurAccess Client pour Linux versions antérieures à 26.12.1",
+    "NetScaler Gateway versions 13.1.x antérieures à 13.1-64.43"
+   ],
+   "blocks": [
+    {
+     "t": "h",
+     "x": "Solutions"
+    },
+    {
+     "t": "p",
+     "x": "Se référer au bulletin de sécurité de l'éditeur pour l'obtention des correctifs (cf. section Documentation)."
+    }
+   ],
+   "cves": [
+    "CVE-2026-141120",
+    "CVE-2026-141113",
+    "CVE-2026-141116",
+    "CVE-2026-141112",
+    "CVE-2026-141119",
+    "CVE-2026-141123",
+    "CVE-2026-141122",
+    "CVE-2026-141111",
+    "CVE-2026-141121",
+    "CVE-2026-141110",
+    "CVE-2026-141118",
+    "CVE-2026-141114",
+    "CVE-2026-141117",
+    "CVE-2026-146640",
+    "CVE-2026-141115",
+    "CVE-2026-146641",
+    "CVE-2026-142748"
+   ],
+   "revisions": [
+    {
+     "date": "2026-12-11",
+     "x": "Version initiale"
+    }
+   ],
+   "source": "CERT-FR",
+   "lang": "fr",
+   "credit": "CERT-FR (ANSSI), bulletin CERTFR-2026-AVI-1724. Contenu réutilisé sous Licence Ouverte 2.0 (Etalab).",
+   "tags": [
+    "Sécurité",
+    "Système",
+    "Réseau"
+   ],
+   "score": 41,
+   "candidates": 15
+  },
+  {
+   "date": "2026-12-11",
+   "ref": "KEV-2026-12-11",
+   "kind": "Catalogue KEV",
+   "source": "CISA",
+   "lang": "en",
+   "title": "Faille activement exploitée dans Vite Vite",
+   "summary": "La CISA a ajouté 1 vulnérabilité activement exploitée à son catalogue KEV : Vite Vite (CVE-2026-140097).",
+   "intro": [
+    {
+     "t": "p",
+     "x": "Le catalogue KEV (Known Exploited Vulnerabilities) de la CISA recense les vulnérabilités dont l'exploitation par des attaquants est confirmée. Les agences fédérales américaines doivent les corriger avant la date limite indiquée ; c'est une référence mondiale pour prioriser les correctifs."
+    },
+    {
+     "t": "h",
+     "x": "CVE-2026-140097 : Vite Vite"
+    },
+    {
+     "t": "p",
+     "x": "Vite Improper Encoding or Escaping of Output Vulnerability",
+     "l": "en"
+    },
+    {
+     "t": "p",
+     "x": "Vite contains an improper encoding or escaping of output vulnerability that allows an unauthenticated remote attacker to inject code through crafted module identifiers. Successful exploitation can result in arbitrary code execution.",
+     "l": "en"
+    },
+    {
+     "t": "li",
+     "x": "Action requise : Apply mitigations in accordance with vendor instructions, ensuring compliance with CISA’s BOD 26-04 Prioritizing Security Updates Based on Risk (see URL in Notes) guidance and CISA’s “Forensics Triage Requirements” (see URL in Notes). Follow applicable BOD 26-04 guidance for cloud services or discontinue use of the product if mitigations are unavailable. Stakeholders are responsible for evaluating each asset's internet exposure and ensuring adherence to BOD 26-04 patching guidelines."
+    },
+    {
+     "t": "li",
+     "x": "Date limite de correction (agences fédérales américaines) : 14 décembre 2026"
+    },
+    {
+     "t": "li",
+     "x": "Utilisée dans des campagnes de rançongiciel : non connue à ce jour"
+    }
+   ],
+   "blocks": [],
+   "risks": [
+    "Exploitation active confirmée"
+   ],
+   "systems": [
+    "Vite Vite"
+   ],
+   "cves": [
+    "CVE-2026-140097"
+   ],
+   "revisions": [],
+   "credit": "CISA (Cybersecurity and Infrastructure Security Agency, États-Unis). Œuvre du gouvernement américain, domaine public. Catalogue Known Exploited Vulnerabilities.",
+   "score": 35,
+   "tags": [
+    "Sécurité"
+   ],
+   "candidates": 1
+  },
   {
    "date": "2026-12-10",
    "ref": "CERTFR-2026-ALE-022",
