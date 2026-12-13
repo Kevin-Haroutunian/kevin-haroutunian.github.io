@@ -1,16 +1,16 @@
 {
- "updated": "2026-12-12T06:35:43+00:00",
+ "updated": "2026-12-13T07:08:40+00:00",
  "source": "CERT-FR (ANSSI), contenus réutilisés sous Licence Ouverte 2.0 (Etalab)",
  "start": "2026-10-01",
- "checked_until": "2026-12-11",
+ "checked_until": "2026-12-12",
  "log": [
-  "Période analysée : 2026-12-11 → 2026-12-12",
+  "Période analysée : 2026-12-12 → 2026-12-13",
   "Alerte : 406 bulletins listés",
   "Avis : 18111 bulletins listés",
-  "18 bulletins détaillés, 15 dans la période",
-  "  2026-12-11 [ 41] CERTFR-2026-AVI-1724 Multiples vulnérabilités dans les produits Citrix",
-  "CERT-FR : 1 jour(s) ajouté(s)",
-  "CISA KEV : 1 jour(s) ajouté(s), 35 jours avec des ajouts depuis le 2026-10-01",
+  "Rattrapage à partir de CERTFR-2026-AVI-0",
+  "0 bulletins détaillés, 0 dans la période",
+  "CERT-FR : 0 jour(s) ajouté(s)",
+  "CISA KEV : 0 jour(s) ajouté(s), 35 jours avec des ajouts depuis le 2026-10-01",
   "Avis CISA : 0 jour(s) ajouté(s)"
  ],
  "entries": [
