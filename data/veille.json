@@ -1,10 +1,10 @@
 {
- "updated": "2026-12-13T07:08:40+00:00",
+ "updated": "2026-12-14T07:09:32+00:00",
  "source": "CERT-FR (ANSSI), contenus réutilisés sous Licence Ouverte 2.0 (Etalab)",
  "start": "2026-10-01",
- "checked_until": "2026-12-12",
+ "checked_until": "2026-12-13",
  "log": [
-  "Période analysée : 2026-12-12 → 2026-12-13",
+  "Période analysée : 2026-12-13 → 2026-12-14",
   "Alerte : 406 bulletins listés",
   "Avis : 18111 bulletins listés",
   "Rattrapage à partir de CERTFR-2026-AVI-0",
