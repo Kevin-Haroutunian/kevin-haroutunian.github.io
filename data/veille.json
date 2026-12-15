@@ -1,19 +1,70 @@
 {
- "updated": "2026-12-14T07:09:32+00:00",
+ "updated": "2026-12-15T06:43:56+00:00",
  "source": "CERT-FR (ANSSI), contenus réutilisés sous Licence Ouverte 2.0 (Etalab)",
  "start": "2026-10-01",
- "checked_until": "2026-12-13",
+ "checked_until": "2026-12-14",
  "log": [
-  "Période analysée : 2026-12-13 → 2026-12-14",
+  "Période analysée : 2026-12-14 → 2026-12-15",
   "Alerte : 406 bulletins listés",
-  "Avis : 18111 bulletins listés",
-  "Rattrapage à partir de CERTFR-2026-AVI-0",
-  "0 bulletins détaillés, 0 dans la période",
-  "CERT-FR : 0 jour(s) ajouté(s)",
+  "Avis : 18112 bulletins listés",
+  "2 bulletins détaillés, 1 dans la période",
+  "  2026-12-14 [  5] CERTFR-2026-AVI-1737 Multiples vulnérabilités dans Xen",
+  "CERT-FR : 1 jour(s) ajouté(s)",
   "CISA KEV : 0 jour(s) ajouté(s), 35 jours avec des ajouts depuis le 2026-10-01",
   "Avis CISA : 0 jour(s) ajouté(s)"
  ],
  "entries": [
+  {
+   "date": "2026-12-14",
+   "ref": "CERTFR-2026-AVI-1737",
+   "kind": "Avis",
+   "title": "Multiples vulnérabilités dans Xen",
+   "summary": "De multiples vulnérabilités ont été découvertes dans Xen. Elles permettent à un attaquant de provoquer un déni de service à distance.",
+   "intro": [
+    {
+     "t": "p",
+     "x": "De multiples vulnérabilités ont été découvertes dans Xen. Elles permettent à un attaquant de provoquer un déni de service à distance."
+    }
+   ],
+   "risks": [
+    "Déni de service à distance"
+   ],
+   "systems": [
+    "Xen versions unstable sans les correctifs xsa550.patch, xsa551.patch et xsa549.patch",
+    "Xen versions 4.19.x et 4.20.x sans le correctif  xsa551-4.20.patch",
+    "Xen versions 4.17.x sans les correctifs xsa550.patch, xsa551-4.17.patch et xsa549.patch",
+    "Xen versions 4.18.x sans le correctif  xsa551-4.18.patch"
+   ],
+   "blocks": [
+    {
+     "t": "h",
+     "x": "Solutions"
+    },
+    {
+     "t": "p",
+     "x": "Se référer au bulletin de sécurité de l'éditeur pour l'obtention des correctifs (cf. section Documentation)."
+    }
+   ],
+   "cves": [
+    "CVE-2026-142566",
+    "CVE-2026-142568",
+    "CVE-2026-142567"
+   ],
+   "revisions": [
+    {
+     "date": "2026-12-14",
+     "x": "Version initiale"
+    }
+   ],
+   "source": "CERT-FR",
+   "lang": "fr",
+   "credit": "CERT-FR (ANSSI), bulletin CERTFR-2026-AVI-1737. Contenu réutilisé sous Licence Ouverte 2.0 (Etalab).",
+   "tags": [
+    "Sécurité"
+   ],
+   "score": 5,
+   "candidates": 1
+  },
   {
    "date": "2026-12-11",
    "ref": "CERTFR-2026-AVI-1724",
