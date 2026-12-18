@@ -1,19 +1,223 @@
 {
- "updated": "2026-12-17T05:47:57+00:00",
+ "updated": "2026-12-18T05:47:33+00:00",
  "source": "CERT-FR (ANSSI), contenus réutilisés sous Licence Ouverte 2.0 (Etalab)",
  "start": "2026-10-01",
- "checked_until": "2026-12-16",
+ "checked_until": "2026-12-17",
  "log": [
-  "Période analysée : 2026-12-16 → 2026-12-17",
-  "Alerte : 406 bulletins listés",
-  "Avis : 18115 bulletins listés",
-  "3 bulletins détaillés, 2 dans la période",
-  "  2026-12-16 [ 10] CERTFR-2026-AVI-1740 Compromission de l'environnement de développement Redis",
+  "Période analysée : 2026-12-17 → 2026-12-18",
+  "Alerte : 407 bulletins listés",
+  "Avis : 18117 bulletins listés",
+  "4 bulletins détaillés, 3 dans la période",
+  "  2026-12-17 [ 61] CERTFR-2026-ALE-023 Vulnérabilité dans Cisco ASA et FTD",
   "CERT-FR : 1 jour(s) ajouté(s)",
-  "CISA KEV : 1 jour(s) ajouté(s), 37 jours avec des ajouts depuis le 2026-10-01",
+  "CISA KEV : 1 jour(s) ajouté(s), 38 jours avec des ajouts depuis le 2026-10-01",
   "Avis CISA : 0 jour(s) ajouté(s)"
  ],
  "entries": [
+  {
+   "date": "2026-12-17",
+   "ref": "CERTFR-2026-ALE-023",
+   "kind": "Alerte",
+   "title": "Vulnérabilité dans Cisco ASA et FTD",
+   "summary": "Le 16 décembre 2026, Cisco a publié un avis de sécurité concernant la vulnérabilité CVE-2026-131524. Celle-ci se trouve dans le serveur Web du VPN de Secure Firewall Adaptive Security Appliance (ASA) et de Secure Firewall Threat Defense (FTD). Elle permet à un attaquant non authentifié de provoquer un déni de service…",
+   "intro": [
+    {
+     "t": "p",
+     "x": "Le 16 décembre 2026, Cisco a publié un avis de sécurité concernant la vulnérabilité CVE-2026-131524. Celle-ci se trouve dans le serveur Web du VPN de Secure Firewall Adaptive Security Appliance (ASA) et de Secure Firewall Threat Defense (FTD). Elle permet à un attaquant non authentifié de provoquer un déni de service à distance (Denial of Service, DoS) ou d'exécuter du code arbitraire à distance avec les droits root, pouvant aboutir à la compromission complète de l'équipement affecté."
+    },
+    {
+     "t": "p",
+     "x": "Les équipements sont affectés s'ils exécutent une version vulnérable et si l'une des deux fonctionnalités suivantes est activée :"
+    },
+    {
+     "t": "li",
+     "x": "VPN d'accès distant IKEv2 avec les services clients ;"
+    },
+    {
+     "t": "li",
+     "x": "VPN SSL."
+    },
+    {
+     "t": "p",
+     "x": "L'éditeur précise que le logiciel Secure Firewall Management Center (FMC) n'est pas affecté."
+    },
+    {
+     "t": "p",
+     "x": "Selon l'éditeur, la vulnérabilité fait l'objet d'une exploitation active, dont il a eu connaissance en novembre 2026 [1]."
+    }
+   ],
+   "risks": [
+    "Déni de service à distance",
+    "Exécution de code arbitraire à distance"
+   ],
+   "systems": [
+    "Secure Firewall Adaptive Security Appliance (ASA) versions 9.23.x antérieures à 9.23.1.47",
+    "Secure Firewall Threat Defense (FTD) versions 7.2.x antérieures à 7.2.12",
+    "Secure Firewall Threat Defense (FTD) versions 7.6.x antérieures à 7.6.6",
+    "Secure Firewall Threat Defense (FTD) versions 7.4.x antérieures à 7.4.8",
+    "Secure Firewall Adaptive Security Appliance (ASA) versions antérieures à 9.16",
+    "Secure Firewall Threat Defense (FTD) versions 10.0.x antérieures à 10.0.2",
+    "Secure Firewall Adaptive Security Appliance (ASA) versions 9.22.x antérieures à 9.22.3.26",
+    "Secure Firewall Adaptive Security Appliance (ASA) versions 9.24.x antérieures à 9.24.1.26",
+    "Secure Firewall Threat Defense (FTD) versions 7.7.x antérieures à 7.7.13",
+    "Secure Firewall Threat Defense (FTD) versions antérieures à 7.0.10",
+    "Secure Firewall Threat Defense (FTD) versions 10.1.x antérieures à 10.1.0",
+    "Secure Firewall Adaptive Security Appliance (ASA) versions 9.16.x antérieures à 9.16.4.103",
+    "Secure Firewall Adaptive Security Appliance (ASA) versions 9.20.x antérieures à 9.20.4.49",
+    "Secure Firewall Adaptive Security Appliance (ASA) versions 9.18.x antérieures à 9.18.4.94"
+   ],
+   "blocks": [
+    {
+     "t": "h",
+     "x": "Solutions"
+    },
+    {
+     "t": "p",
+     "x": "Seule l'application de la mise à jour permet de vous prémunir contre l'exploitation de la vulnérabilité correspondante."
+    },
+    {
+     "t": "p",
+     "x": "Les versions corrigeant la vulnérabilité CVE-2026-131524 sont disponibles depuis septembre 2026 [2]."
+    },
+    {
+     "t": "p",
+     "x": "Le CERT-FR attire l'attention sur le fait que d'autres vulnérabilités faisant l'objet de l'avis CERTFR-2026-AVI-1742 [3] affectent ces appareils. Il convient donc de mettre à jour dans la version la plus récente disponible."
+    }
+   ],
+   "cves": [
+    "CVE-2026-131524"
+   ],
+   "revisions": [
+    {
+     "date": "2026-12-17",
+     "x": "Version initiale"
+    }
+   ],
+   "source": "CERT-FR",
+   "lang": "fr",
+   "credit": "CERT-FR (ANSSI), bulletin CERTFR-2026-ALE-023. Contenu réutilisé sous Licence Ouverte 2.0 (Etalab).",
+   "tags": [
+    "Sécurité",
+    "Réseau"
+   ],
+   "score": 61,
+   "candidates": 3
+  },
+  {
+   "date": "2026-12-17",
+   "ref": "KEV-2026-12-17",
+   "kind": "Catalogue KEV",
+   "source": "CISA",
+   "lang": "en",
+   "title": "3 failles activement exploitées : Barracuda Networks, Drupal, Ping Identity",
+   "summary": "La CISA a ajouté 3 vulnérabilités activement exploitées à son catalogue KEV : Barracuda Networks Email Security Gateway (ESG) (CVE-2026-151754) ; Drupal Core (CVE-2026-154269) ; Ping Identity PingAM (CVE-2026-133146).",
+   "intro": [
+    {
+     "t": "p",
+     "x": "Le catalogue KEV (Known Exploited Vulnerabilities) de la CISA recense les vulnérabilités dont l'exploitation par des attaquants est confirmée. Les agences fédérales américaines doivent les corriger avant la date limite indiquée ; c'est une référence mondiale pour prioriser les correctifs."
+    },
+    {
+     "t": "h",
+     "x": "CVE-2026-151754 : Barracuda Networks Email Security Gateway (ESG)"
+    },
+    {
+     "t": "p",
+     "x": "Barracuda Email Security Gateway OS Command Injection Vulnerability",
+     "l": "en"
+    },
+    {
+     "t": "p",
+     "x": "Barracuda Email Security Gateway (ESG) contains an OS command injection vulnerability that allows an unauthenticated remote attacker with access to the web interface to execute arbitrary operating system commands. Successful exploitation may result in root-level access to the appliance.",
+     "l": "en"
+    },
+    {
+     "t": "li",
+     "x": "Action requise : Apply mitigations in accordance with vendor instructions, ensuring compliance with CISA’s BOD 26-04 Prioritizing Security Updates Based on Risk (see URL in Notes) guidance and CISA’s “Forensics Triage Requirements” (see URL in Notes). Follow applicable BOD 26-04 guidance for cloud services or discontinue use of the product if mitigations are unavailable. Stakeholders are responsible for evaluating each asset's internet exposure and ensuring adherence to BOD 26-04 patching guidelines."
+    },
+    {
+     "t": "li",
+     "x": "Date limite de correction (agences fédérales américaines) : 20 décembre 2026"
+    },
+    {
+     "t": "li",
+     "x": "Utilisée dans des campagnes de rançongiciel : non connue à ce jour"
+    },
+    {
+     "t": "h",
+     "x": "CVE-2026-154269 : Drupal Core"
+    },
+    {
+     "t": "p",
+     "x": "Drupal Core Missing Authorization Vulnerability",
+     "l": "en"
+    },
+    {
+     "t": "p",
+     "x": "Drupal Core contains a missing authorization vulnerability in the JSON:API component that does not sufficiently enforce access restrictions on certain data and values. An unauthenticated remote attacker could exploit this vulnerability to access and disclose information that should otherwise be restricted.",
+     "l": "en"
+    },
+    {
+     "t": "li",
+     "x": "Action requise : Apply mitigations in accordance with vendor instructions, ensuring compliance with CISA’s BOD 26-04 Prioritizing Security Updates Based on Risk (see URL in Notes) guidance and CISA’s “Forensics Triage Requirements” (see URL in Notes). Follow applicable BOD 26-04 guidance for cloud services or discontinue use of the product if mitigations are unavailable. Stakeholders are responsible for evaluating each asset's internet exposure and ensuring adherence to BOD 26-04 patching guidelines."
+    },
+    {
+     "t": "li",
+     "x": "Date limite de correction (agences fédérales américaines) : 20 décembre 2026"
+    },
+    {
+     "t": "li",
+     "x": "Utilisée dans des campagnes de rançongiciel : non connue à ce jour"
+    },
+    {
+     "t": "h",
+     "x": "CVE-2026-133146 : Ping Identity PingAM"
+    },
+    {
+     "t": "p",
+     "x": "Ping Identity PingAM Incomplete List of Disallowed Inputs Vulnerability",
+     "l": "en"
+    },
+    {
+     "t": "p",
+     "x": "Ping Identity PingAM contains an incomplete list of disallowed inputs vulnerability that could allow an attacker to register a username matching a reserved identity and gain temporary, unintended elevated access. The issue affects default, unhardened self-hosted deployments when self-service registration is exposed in the top-level realm, including certain deployments using PingIDM or ForgeOps.",
+     "l": "en"
+    },
+    {
+     "t": "li",
+     "x": "Action requise : Apply mitigations in accordance with vendor instructions, ensuring compliance with CISA’s BOD 26-04 Prioritizing Security Updates Based on Risk (see URL in Notes) guidance and CISA’s “Forensics Triage Requirements” (see URL in Notes). Follow applicable BOD 26-04 guidance for cloud services or discontinue use of the product if mitigations are unavailable. Stakeholders are responsible for evaluating each asset's internet exposure and ensuring adherence to BOD 26-04 patching guidelines."
+    },
+    {
+     "t": "li",
+     "x": "Date limite de correction (agences fédérales américaines) : 20 décembre 2026"
+    },
+    {
+     "t": "li",
+     "x": "Utilisée dans des campagnes de rançongiciel : non connue à ce jour"
+    }
+   ],
+   "blocks": [],
+   "risks": [
+    "Exploitation active confirmée"
+   ],
+   "systems": [
+    "Barracuda Networks Email Security Gateway (ESG)",
+    "Drupal Core",
+    "Ping Identity PingAM"
+   ],
+   "cves": [
+    "CVE-2026-151754",
+    "CVE-2026-154269",
+    "CVE-2026-133146"
+   ],
+   "revisions": [],
+   "credit": "CISA (Cybersecurity and Infrastructure Security Agency, États-Unis). Œuvre du gouvernement américain, domaine public. Catalogue Known Exploited Vulnerabilities.",
+   "score": 39,
+   "tags": [
+    "Sécurité",
+    "Système"
+   ],
+   "candidates": 3
+  },
   {
    "date": "2026-12-16",
    "ref": "KEV-2026-12-16",
