@@ -1,19 +1,434 @@
 {
- "updated": "2026-12-18T05:47:33+00:00",
+ "updated": "2026-12-19T05:41:07+00:00",
  "source": "CERT-FR (ANSSI), contenus réutilisés sous Licence Ouverte 2.0 (Etalab)",
  "start": "2026-10-01",
- "checked_until": "2026-12-17",
+ "checked_until": "2026-12-18",
  "log": [
-  "Période analysée : 2026-12-17 → 2026-12-18",
-  "Alerte : 407 bulletins listés",
-  "Avis : 18117 bulletins listés",
-  "4 bulletins détaillés, 3 dans la période",
-  "  2026-12-17 [ 61] CERTFR-2026-ALE-023 Vulnérabilité dans Cisco ASA et FTD",
+  "Période analysée : 2026-12-18 → 2026-12-19",
+  "Alerte : 408 bulletins listés",
+  "Avis : 18121 bulletins listés",
+  "5 bulletins détaillés, 3 dans la période",
+  "  2026-12-18 [ 49] CERTFR-2026-ALE-024 Vulnérabilité dans Sonicwall Secure Mobile Access 1000",
   "CERT-FR : 1 jour(s) ajouté(s)",
-  "CISA KEV : 1 jour(s) ajouté(s), 38 jours avec des ajouts depuis le 2026-10-01",
+  "CISA KEV : 1 jour(s) ajouté(s), 39 jours avec des ajouts depuis le 2026-10-01",
   "Avis CISA : 0 jour(s) ajouté(s)"
  ],
  "entries": [
+  {
+   "date": "2026-12-18",
+   "ref": "CERTFR-2026-ALE-024",
+   "kind": "Alerte",
+   "title": "Vulnérabilité dans Sonicwall Secure Mobile Access 1000",
+   "summary": "Le 17 décembre 2026, SonicWall a publié un avis de sécurité concernant la vulnérabilité CVE-2026-152654. Celle-ci permet à un attaquant distant non authentifié de contourner le mécanisme d'authentification de l'interface de programmation REST de la console de gestion des appareils Secure Mobile Access (SMA) 1000.",
+   "intro": [
+    {
+     "t": "p",
+     "x": "Le 17 décembre 2026, SonicWall a publié un avis de sécurité concernant la vulnérabilité CVE-2026-152654. Celle-ci permet à un attaquant distant non authentifié de contourner le mécanisme d'authentification de l'interface de programmation REST de la console de gestion des appareils Secure Mobile Access (SMA) 1000."
+    },
+    {
+     "t": "p",
+     "x": "Un attaquant capable de joindre l'interface de gestion peut lire la configuration de l'appareil et modifier des paramètres relatifs à la sécurité. Sur les appareils sur lesquels le service SSH est accessible, il pourrait prendre le contrôle du système d'exploitation sous-jacent."
+    },
+    {
+     "t": "p",
+     "x": "L'éditeur indique avoir connaissance de tentatives d'exploitation suspectées ciblant cette vulnérabilité."
+    },
+    {
+     "t": "p",
+     "x": "Le CERT-FR rappelle que l'exposition d'une interface de gestion sur Internet est contraire aux bonnes pratiques. Le CERT-FR recommande donc fortement d'appliquer le correctif dans les plus brefs délais."
+    }
+   ],
+   "risks": [
+    "Contournement de la politique de sécurité"
+   ],
+   "systems": [
+    "Modèles SMA1000 6210, 7210 et 8200v versions 12.4.x antérieures à 12.4.3-04052"
+   ],
+   "blocks": [
+    {
+     "t": "h",
+     "x": "Contournements provisoires"
+    },
+    {
+     "t": "p",
+     "x": "Si l'application de la mise à jour n'est pas possible dans l'immédiat, l'éditeur propose des mesures de contournements en attendant l'application de celle-ci :"
+    },
+    {
+     "t": "li",
+     "x": "Restreindre l'accès à l'interface de gestion aux seuls réseaux d'administration de confiance, au moyen d'un pare-feu amont ou d'une liste de contrôle d'accès (Access Control List, ACL). L'interface de gestion ne doit jamais être joignable depuis Internet ;"
+    },
+    {
+     "t": "li",
+     "x": "Bloquer le protocole SSH entrant (port TCP 22) vers l'appareil au niveau du pare-feu amont. Si SSH est nécessaire, ne l'autoriser que depuis des adresses d'administrateurs précises. Ne pas se fier aux paramètres SSH de l'appareil, car la vulnérabilité permet à un attaquant de les modifier ;"
+    },
+    {
+     "t": "li",
+     "x": "Rechercher des traces de compromission (cf. section Recherches de compromission)."
+    },
+    {
+     "t": "h",
+     "x": "Recherches de compromission"
+    },
+    {
+     "t": "p",
+     "x": "SonicWall recommande d'examiner l'appareil et les journaux applicatifs à la recherche des éléments suivants, en particulier si l'interface de gestion a déjà été accessible depuis des réseaux non fiables."
+    },
+    {
+     "t": "li",
+     "x": "Requêtes à l'API de gestion provenant d'adresses extérieures aux réseaux d'administration, particulièrement les tentatives d'authentification qui ont échoué ;"
+    },
+    {
+     "t": "li",
+     "x": "Exports de configuration inattendus ;"
+    },
+    {
+     "t": "li",
+     "x": "Modifications des paramètres SSH ou des listes d'hôtes autorisés SSH qu'aucun administrateur n'a effectuées ;"
+    },
+    {
+     "t": "li",
+     "x": "Entrées inconnues dans les clés SSH autorisées ;"
+    },
+    {
+     "t": "li",
+     "x": "Connexions SSH depuis des adresses inconnues, notamment avec le compte root ;"
+    },
+    {
+     "t": "li",
+     "x": "Création ou modification de comptes, de tâches planifiées ou de scripts de démarrage."
+    },
+    {
+     "t": "h",
+     "x": "Solutions"
+    },
+    {
+     "t": "p",
+     "x": "Se référer au bulletin de sécurité de l'éditeur pour l'obtention des correctifs (cf. section Documentation)."
+    }
+   ],
+   "cves": [
+    "CVE-2026-152654"
+   ],
+   "revisions": [
+    {
+     "date": "2026-12-18",
+     "x": "Version initiale"
+    }
+   ],
+   "source": "CERT-FR",
+   "lang": "fr",
+   "credit": "CERT-FR (ANSSI), bulletin CERTFR-2026-ALE-024. Contenu réutilisé sous Licence Ouverte 2.0 (Etalab).",
+   "tags": [
+    "Réseau",
+    "Sécurité",
+    "Système"
+   ],
+   "score": 49,
+   "candidates": 3
+  },
+  {
+   "date": "2026-12-18",
+   "ref": "KEV-2026-12-18",
+   "kind": "Catalogue KEV",
+   "source": "CISA",
+   "lang": "en",
+   "title": "10 failles activement exploitées : Acronis, Mitel",
+   "summary": "La CISA a ajouté 10 vulnérabilités activement exploitées à son catalogue KEV : Acronis Acronis Backup (CVE-2026-152070) ; Acronis Acronis Backup (CVE-2026-152079) ; Mitel MiCollab (CVE-2026-146857) ; Mitel MiCollab (CVE-2026-146859) ; Mitel MiCollab and MiVoice (CVE-2026-146868) ; Mitel MiCollab (CVE-2026-146879) ; Mitel MiCollab (CVE-20.",
+   "intro": [
+    {
+     "t": "p",
+     "x": "Le catalogue KEV (Known Exploited Vulnerabilities) de la CISA recense les vulnérabilités dont l'exploitation par des attaquants est confirmée. Les agences fédérales américaines doivent les corriger avant la date limite indiquée ; c'est une référence mondiale pour prioriser les correctifs."
+    },
+    {
+     "t": "h",
+     "x": "CVE-2026-152070 : Acronis Acronis Backup"
+    },
+    {
+     "t": "p",
+     "x": "Acronis Backup Improper Authorization Vulnerability",
+     "l": "en"
+    },
+    {
+     "t": "p",
+     "x": "Acronis Backup plugin for cPanel & WHM contains an improper authorization vulnerability in the system log collectioon that allows for local privilege escalation.",
+     "l": "en"
+    },
+    {
+     "t": "li",
+     "x": "Action requise : Apply mitigations in accordance with vendor instructions, ensuring compliance with CISA’s BOD 26-04 Prioritizing Security Updates Based on Risk (see URL in Notes) guidance and CISA’s “Forensics Triage Requirements” (see URL in Notes). Follow applicable BOD 26-04 guidance for cloud services or discontinue use of the product if mitigations are unavailable. Stakeholders are responsible for evaluating each asset's internet exposure and ensuring adherence to BOD 26-04 patching guidelines."
+    },
+    {
+     "t": "li",
+     "x": "Date limite de correction (agences fédérales américaines) : 1 janvier 2027"
+    },
+    {
+     "t": "li",
+     "x": "Utilisée dans des campagnes de rançongiciel : non connue à ce jour"
+    },
+    {
+     "t": "h",
+     "x": "CVE-2026-152079 : Acronis Acronis Backup"
+    },
+    {
+     "t": "p",
+     "x": "Acronis Backup OS Command Injection Vulnerability",
+     "l": "en"
+    },
+    {
+     "t": "p",
+     "x": "Acronis Backup plugin for cPanel & WHM contains an OS command injection vulnerability that allows for local privilege escalation.",
+     "l": "en"
+    },
+    {
+     "t": "li",
+     "x": "Action requise : Apply mitigations in accordance with vendor instructions, ensuring compliance with CISA’s BOD 26-04 Prioritizing Security Updates Based on Risk (see URL in Notes) guidance and CISA’s “Forensics Triage Requirements” (see URL in Notes). Follow applicable BOD 26-04 guidance for cloud services or discontinue use of the product if mitigations are unavailable. Stakeholders are responsible for evaluating each asset's internet exposure and ensuring adherence to BOD 26-04 patching guidelines."
+    },
+    {
+     "t": "li",
+     "x": "Date limite de correction (agences fédérales américaines) : 1 janvier 2027"
+    },
+    {
+     "t": "li",
+     "x": "Utilisée dans des campagnes de rançongiciel : non connue à ce jour"
+    },
+    {
+     "t": "h",
+     "x": "CVE-2026-146857 : Mitel MiCollab"
+    },
+    {
+     "t": "p",
+     "x": "Mitel MiCollab SQL Injection Vulnerability",
+     "l": "en"
+    },
+    {
+     "t": "p",
+     "x": "Mitel MiCollab contains a SQL injection vulnerability in the Audio, Web and Video Conferencing (AWV) component that could allow an authenticated remote attacker with administrative privileges to conduct a SQL injection attack due to insufficient input validation. Successful exploitation could allow an attacker to execute arbitrary operating system commands, potentially impacting the confidentiality, integrity, and availability of the system.",
+     "l": "en"
+    },
+    {
+     "t": "li",
+     "x": "Action requise : Apply mitigations in accordance with vendor instructions, ensuring compliance with CISA’s BOD 26-04 Prioritizing Security Updates Based on Risk (see URL in Notes) guidance and CISA’s “Forensics Triage Requirements” (see URL in Notes). Follow applicable BOD 26-04 guidance for cloud services or discontinue use of the product if mitigations are unavailable. Stakeholders are responsible for evaluating each asset's internet exposure and ensuring adherence to BOD 26-04 patching guidelines."
+    },
+    {
+     "t": "li",
+     "x": "Date limite de correction (agences fédérales américaines) : 21 décembre 2026"
+    },
+    {
+     "t": "li",
+     "x": "Utilisée dans des campagnes de rançongiciel : non connue à ce jour"
+    },
+    {
+     "t": "h",
+     "x": "CVE-2026-146859 : Mitel MiCollab"
+    },
+    {
+     "t": "p",
+     "x": "Mitel MiCollab OS Command Injection Vulnerability",
+     "l": "en"
+    },
+    {
+     "t": "p",
+     "x": "Mitel MiCollab contains an OS command injection vulnerability in the Audio, Web and Video Conferencing (AWV) component that could allow an authenticated remote attacker with administrative privileges to execute arbitrary commands within the context of the system due to improper handling of user-controlled input. Successful exploitation could allow remote code execution, potentially impacting the confidentiality, integrity, and availability of the system.",
+     "l": "en"
+    },
+    {
+     "t": "li",
+     "x": "Action requise : Apply mitigations in accordance with vendor instructions, ensuring compliance with CISA’s BOD 26-04 Prioritizing Security Updates Based on Risk (see URL in Notes) guidance and CISA’s “Forensics Triage Requirements” (see URL in Notes). Follow applicable BOD 26-04 guidance for cloud services or discontinue use of the product if mitigations are unavailable. Stakeholders are responsible for evaluating each asset's internet exposure and ensuring adherence to BOD 26-04 patching guidelines."
+    },
+    {
+     "t": "li",
+     "x": "Date limite de correction (agences fédérales américaines) : 21 décembre 2026"
+    },
+    {
+     "t": "li",
+     "x": "Utilisée dans des campagnes de rançongiciel : non connue à ce jour"
+    },
+    {
+     "t": "h",
+     "x": "CVE-2026-146868 : Mitel MiCollab and MiVoice"
+    },
+    {
+     "t": "p",
+     "x": "Mitel MiCollab and MiVoice Unrestricted Upload of File with Dangerous Type Vulnerability",
+     "l": "en"
+    },
+    {
+     "t": "p",
+     "x": "Mitel MiCollab and MiVoice Business Solution Virtual Instance (MiVB SVI) contain an unrestricted upload of file with dangerous type vulnerability in the MiCollab Client Service component that could allow an authenticated remote attacker to upload a specially crafted file due to insufficient validation of uploaded content. Successful exploitation could allow arbitrary code execution in the context of the web server, potentially resulting in unauthorized access to sensitive information, modification of system configuration and application data, and disruption of services.",
+     "l": "en"
+    },
+    {
+     "t": "li",
+     "x": "Action requise : Apply mitigations in accordance with vendor instructions, ensuring compliance with CISA’s BOD 26-04 Prioritizing Security Updates Based on Risk (see URL in Notes) guidance and CISA’s “Forensics Triage Requirements” (see URL in Notes). Follow applicable BOD 26-04 guidance for cloud services or discontinue use of the product if mitigations are unavailable. Stakeholders are responsible for evaluating each asset's internet exposure and ensuring adherence to BOD 26-04 patching guidelines."
+    },
+    {
+     "t": "li",
+     "x": "Date limite de correction (agences fédérales américaines) : 21 décembre 2026"
+    },
+    {
+     "t": "li",
+     "x": "Utilisée dans des campagnes de rançongiciel : non connue à ce jour"
+    },
+    {
+     "t": "h",
+     "x": "CVE-2026-146879 : Mitel MiCollab"
+    },
+    {
+     "t": "p",
+     "x": "Mitel MiCollab Use of Hard-coded Credentials Vulnerability",
+     "l": "en"
+    },
+    {
+     "t": "p",
+     "x": "Mitel MiCollab contains a use of hard-coded credentials vulnerability in the Audio, Web and Video Conferencing (AWV) component that could allow an unauthenticated remote attacker to gain unauthorized access to conferencing functionality due to embedded service account credentials. Successful exploitation could allow an attacker to create and schedule conferences, resulting in unauthorized use of conferencing resources and access to conference metadata.",
+     "l": "en"
+    },
+    {
+     "t": "li",
+     "x": "Action requise : Apply mitigations in accordance with vendor instructions, ensuring compliance with CISA’s BOD 26-04 Prioritizing Security Updates Based on Risk (see URL in Notes) guidance and CISA’s “Forensics Triage Requirements” (see URL in Notes). Follow applicable BOD 26-04 guidance for cloud services or discontinue use of the product if mitigations are unavailable. Stakeholders are responsible for evaluating each asset's internet exposure and ensuring adherence to BOD 26-04 patching guidelines."
+    },
+    {
+     "t": "li",
+     "x": "Date limite de correction (agences fédérales américaines) : 21 décembre 2026"
+    },
+    {
+     "t": "li",
+     "x": "Utilisée dans des campagnes de rançongiciel : non connue à ce jour"
+    },
+    {
+     "t": "h",
+     "x": "CVE-2026-146888 : Mitel MiCollab"
+    },
+    {
+     "t": "p",
+     "x": "Mitel MiCollab OS Command Injection Vulnerability",
+     "l": "en"
+    },
+    {
+     "t": "p",
+     "x": "Mitel MiCollab contains an OS command injection vulnerability that could allow an unauthenticated remote attacker to execute arbitrary commands on the affected system due to insufficient validation of attacker-controlled input.",
+     "l": "en"
+    },
+    {
+     "t": "li",
+     "x": "Action requise : Apply mitigations in accordance with vendor instructions, ensuring compliance with CISA’s BOD 26-04 Prioritizing Security Updates Based on Risk (see URL in Notes) guidance and CISA’s “Forensics Triage Requirements” (see URL in Notes). Follow applicable BOD 26-04 guidance for cloud services or discontinue use of the product if mitigations are unavailable. Stakeholders are responsible for evaluating each asset's internet exposure and ensuring adherence to BOD 26-04 patching guidelines."
+    },
+    {
+     "t": "li",
+     "x": "Date limite de correction (agences fédérales américaines) : 21 décembre 2026"
+    },
+    {
+     "t": "li",
+     "x": "Utilisée dans des campagnes de rançongiciel : non connue à ce jour"
+    },
+    {
+     "t": "h",
+     "x": "CVE-2026-155111 : Mitel MiCollab"
+    },
+    {
+     "t": "p",
+     "x": "Mitel MiCollab Initialization of a Resource with an Insecure Default Vulnerability",
+     "l": "en"
+    },
+    {
+     "t": "p",
+     "x": "Mitel MiCollab contains an initialization of a resource with an insecure default vulnerability in the Audio, Web and Video Conferencing (AWV) component that could allow an unauthenticated attacker to execute pre-staged malicious content due to an insecure web server configuration. Successful exploitation could allow arbitrary code execution in the context of the web server, potentially resulting in access to sensitive information, modification of system configuration and application data, and disruption of services.",
+     "l": "en"
+    },
+    {
+     "t": "li",
+     "x": "Action requise : Apply mitigations in accordance with vendor instructions, ensuring compliance with CISA’s BOD 26-04 Prioritizing Security Updates Based on Risk (see URL in Notes) guidance and CISA’s “Forensics Triage Requirements” (see URL in Notes). Follow applicable BOD 26-04 guidance for cloud services or discontinue use of the product if mitigations are unavailable. Stakeholders are responsible for evaluating each asset's internet exposure and ensuring adherence to BOD 26-04 patching guidelines."
+    },
+    {
+     "t": "li",
+     "x": "Date limite de correction (agences fédérales américaines) : 21 décembre 2026"
+    },
+    {
+     "t": "li",
+     "x": "Utilisée dans des campagnes de rançongiciel : non connue à ce jour"
+    },
+    {
+     "t": "h",
+     "x": "CVE-2026-155112 : Mitel MiCollab"
+    },
+    {
+     "t": "p",
+     "x": "Mitel MiCollab OS Command Injection Vulnerability",
+     "l": "en"
+    },
+    {
+     "t": "p",
+     "x": "Mitel MiCollab contains an OS command injection vulnerability in the Audio, Web and Video Conferencing (AWV) component that could allow an authenticated attacker to execute arbitrary commands within the context of the system due to insufficient parameter sanitization. Successful exploitation could allow the attacker to achieve remote code execution, impacting the confidentiality, integrity, and availability of the system.",
+     "l": "en"
+    },
+    {
+     "t": "li",
+     "x": "Action requise : Apply mitigations in accordance with vendor instructions, ensuring compliance with CISA’s BOD 26-04 Prioritizing Security Updates Based on Risk (see URL in Notes) guidance and CISA’s “Forensics Triage Requirements” (see URL in Notes). Follow applicable BOD 26-04 guidance for cloud services or discontinue use of the product if mitigations are unavailable. Stakeholders are responsible for evaluating each asset's internet exposure and ensuring adherence to BOD 26-04 patching guidelines."
+    },
+    {
+     "t": "li",
+     "x": "Date limite de correction (agences fédérales américaines) : 21 décembre 2026"
+    },
+    {
+     "t": "li",
+     "x": "Utilisée dans des campagnes de rançongiciel : non connue à ce jour"
+    },
+    {
+     "t": "h",
+     "x": "CVE-2026-155117 : Mitel MiCollab"
+    },
+    {
+     "t": "p",
+     "x": "Mitel MiCollab Untrusted Search Path Vulnerability",
+     "l": "en"
+    },
+    {
+     "t": "p",
+     "x": "Mitel MiCollab contains an untrusted search path vulnerability in the NuPoint Unified Messaging (NPM) component that could allow an authenticated local attacker to execute arbitrary commands with elevated privileges due to improper validation of externally supplied configuration files.",
+     "l": "en"
+    },
+    {
+     "t": "li",
+     "x": "Action requise : Apply mitigations in accordance with vendor instructions, ensuring compliance with CISA’s BOD 26-04 Prioritizing Security Updates Based on Risk (see URL in Notes) guidance and CISA’s “Forensics Triage Requirements” (see URL in Notes). Follow applicable BOD 26-04 guidance for cloud services or discontinue use of the product if mitigations are unavailable. Stakeholders are responsible for evaluating each asset's internet exposure and ensuring adherence to BOD 26-04 patching guidelines."
+    },
+    {
+     "t": "li",
+     "x": "Date limite de correction (agences fédérales américaines) : 21 décembre 2026"
+    },
+    {
+     "t": "li",
+     "x": "Utilisée dans des campagnes de rançongiciel : non connue à ce jour"
+    }
+   ],
+   "blocks": [],
+   "risks": [
+    "Exploitation active confirmée"
+   ],
+   "systems": [
+    "Acronis Acronis Backup",
+    "Mitel MiCollab",
+    "Mitel MiCollab and MiVoice"
+   ],
+   "cves": [
+    "CVE-2026-152070",
+    "CVE-2026-152079",
+    "CVE-2026-146857",
+    "CVE-2026-146859",
+    "CVE-2026-146868",
+    "CVE-2026-146879",
+    "CVE-2026-146888",
+    "CVE-2026-155111",
+    "CVE-2026-155112",
+    "CVE-2026-155117"
+   ],
+   "revisions": [],
+   "credit": "CISA (Cybersecurity and Infrastructure Security Agency, États-Unis). Œuvre du gouvernement américain, domaine public. Catalogue Known Exploited Vulnerabilities.",
+   "score": 48,
+   "tags": [
+    "Sécurité"
+   ],
+   "candidates": 10
+  },
   {
    "date": "2026-12-17",
    "ref": "CERTFR-2026-ALE-023",
