@@ -1,19 +1,152 @@
 {
- "updated": "2026-12-22T12:37:13+00:00",
+ "updated": "2026-12-23T12:14:17+00:00",
  "source": "CERT-FR (ANSSI), contenus réutilisés sous Licence Ouverte 2.0 (Etalab)",
  "start": "2026-10-01",
- "checked_until": "2026-12-21",
+ "checked_until": "2026-12-22",
  "log": [
-  "Période analysée : 2026-12-21 → 2026-12-22",
+  "Période analysée : 2026-12-22 → 2026-12-23",
   "Alerte : 408 bulletins listés",
-  "Avis : 18121 bulletins listés",
-  "Rattrapage à partir de CERTFR-2026-AVI-0",
-  "1 bulletins détaillés, 0 dans la période",
-  "CERT-FR : 0 jour(s) ajouté(s)",
-  "CISA KEV : 0 jour(s) ajouté(s), 39 jours avec des ajouts depuis le 2026-10-01",
+  "Avis : 18125 bulletins listés",
+  "4 bulletins détaillés, 4 dans la période",
+  "  2026-12-22 [ 14] CERTFR-2026-AVI-1748 Multiples vulnérabilités dans les produits Apple",
+  "CERT-FR : 1 jour(s) ajouté(s)",
+  "CISA KEV : 1 jour(s) ajouté(s), 40 jours avec des ajouts depuis le 2026-10-01",
   "Avis CISA : 0 jour(s) ajouté(s)"
  ],
  "entries": [
+  {
+   "date": "2026-12-22",
+   "ref": "KEV-2026-12-22",
+   "kind": "Catalogue KEV",
+   "source": "CISA",
+   "lang": "en",
+   "title": "2 failles activement exploitées : Apple, ServiceNow",
+   "summary": "La CISA a ajouté 2 vulnérabilités activement exploitées à son catalogue KEV : Apple iOS and iPadOS (CVE-2026-145459) ; ServiceNow ServiceNow AI Platform (CVE-2026-138442).",
+   "intro": [
+    {
+     "t": "p",
+     "x": "Le catalogue KEV (Known Exploited Vulnerabilities) de la CISA recense les vulnérabilités dont l'exploitation par des attaquants est confirmée. Les agences fédérales américaines doivent les corriger avant la date limite indiquée ; c'est une référence mondiale pour prioriser les correctifs."
+    },
+    {
+     "t": "h",
+     "x": "CVE-2026-145459 : Apple iOS and iPadOS"
+    },
+    {
+     "t": "p",
+     "x": "Apple iOS and iPadOS SQL Injection Vulnerability",
+     "l": "en"
+    },
+    {
+     "t": "p",
+     "x": "Apple iOS and iPadOS contain a SQL injection vulnerability in MobileBackup in which processing a maliciously crafted SQLite database during backup may lead to arbitrary code execution.",
+     "l": "en"
+    },
+    {
+     "t": "li",
+     "x": "Action requise : Apply mitigations in accordance with vendor instructions, ensuring compliance with CISA’s BOD 26-04 Prioritizing Security Updates Based on Risk (see URL in Notes) guidance and CISA’s “Forensics Triage Requirements” (see URL in Notes). Follow applicable BOD 26-04 guidance for cloud services or discontinue use of the product if mitigations are unavailable. Stakeholders are responsible for evaluating each asset's internet exposure and ensuring adherence to BOD 26-04 patching guidelines."
+    },
+    {
+     "t": "li",
+     "x": "Date limite de correction (agences fédérales américaines) : 25 décembre 2026"
+    },
+    {
+     "t": "li",
+     "x": "Utilisée dans des campagnes de rançongiciel : non connue à ce jour"
+    },
+    {
+     "t": "h",
+     "x": "CVE-2026-138442 : ServiceNow ServiceNow AI Platform"
+    },
+    {
+     "t": "p",
+     "x": "ServiceNow AI Platform Unsafe Reflection Vulnerability",
+     "l": "en"
+    },
+    {
+     "t": "p",
+     "x": "ServiceNow AI Platform contains a use of externally-controlled input to select classes or code (“unsafe reflection”) vulnerability that allows an unauthenticated remote attacker to bypass script sandbox restrictions and execute arbitrary code on an affected instance.",
+     "l": "en"
+    },
+    {
+     "t": "li",
+     "x": "Action requise : Apply mitigations in accordance with vendor instructions, ensuring compliance with CISA’s BOD 26-04 Prioritizing Security Updates Based on Risk (see URL in Notes) guidance and CISA’s “Forensics Triage Requirements” (see URL in Notes). Follow applicable BOD 26-04 guidance for cloud services or discontinue use of the product if mitigations are unavailable. Stakeholders are responsible for evaluating each asset's internet exposure and ensuring adherence to BOD 26-04 patching guidelines."
+    },
+    {
+     "t": "li",
+     "x": "Date limite de correction (agences fédérales américaines) : 25 décembre 2026"
+    },
+    {
+     "t": "li",
+     "x": "Utilisée dans des campagnes de rançongiciel : non connue à ce jour"
+    }
+   ],
+   "blocks": [],
+   "risks": [
+    "Exploitation active confirmée"
+   ],
+   "systems": [
+    "Apple iOS and iPadOS",
+    "ServiceNow ServiceNow AI Platform"
+   ],
+   "cves": [
+    "CVE-2026-145459",
+    "CVE-2026-138442"
+   ],
+   "revisions": [],
+   "credit": "CISA (Cybersecurity and Infrastructure Security Agency, États-Unis). Œuvre du gouvernement américain, domaine public. Catalogue Known Exploited Vulnerabilities.",
+   "score": 38,
+   "tags": [
+    "Sécurité",
+    "Système"
+   ],
+   "candidates": 2
+  },
+  {
+   "date": "2026-12-22",
+   "ref": "CERTFR-2026-AVI-1748",
+   "kind": "Avis",
+   "title": "Multiples vulnérabilités dans les produits Apple",
+   "summary": "De multiples vulnérabilités ont été découvertes dans les produits Apple. Elles permettent à un attaquant de provoquer une exécution de code arbitraire à distance et une atteinte à la confidentialité des données.",
+   "intro": [
+    {
+     "t": "p",
+     "x": "De multiples vulnérabilités ont été découvertes dans les produits Apple. Elles permettent à un attaquant de provoquer une exécution de code arbitraire à distance et une atteinte à la confidentialité des données."
+    }
+   ],
+   "risks": [
+    "Exécution de code arbitraire à distance",
+    "Atteinte à la confidentialité des données"
+   ],
+   "systems": [
+    "iOS versions antérieures à 27.3.1",
+    "iPadOS versions antérieures à 27.3.1"
+   ],
+   "blocks": [
+    {
+     "t": "p",
+     "x": "| Identifiants | CVSS | | :--------------------------------------------------------------------------------------------------- | :-----------------------------------------------------------------------------------------------------------------------------: | | [CVE-2026-114015](https://nvd.nist.gov/vuln/detail/cve-2026-114015) | [8.1](https://nvd.nist.gov/vuln-metrics/cvss/v3-calculator?cveId=CVE-2026-114015&vector=CVSS:3.1/AV:N/AC:H/PR:N/UI:N/S:U/C:H/I:H/A:H&version=3.1&sourceName=CISA-ADP)| | [CVE-2026-145459](https://nvd.nist.gov/vuln/detail/cve-2026-114015) | [7](https://nvd.nist.gov/vuln-metrics/cvss/v3-calculator?cveId=CVE-2026-145459&vector=CVSS:3.1/AV:L/AC:H/PR:N/UI:R/S:U/C:H/I:H/A:H&version=3.1&sourceName=CISA-ADP)| ## Exploitation | Type | Date | Référence | Confiance | |--------------|------------------|----------------------------------------------------------------------------------------------------|------------| | Exploitation | 21 décembre 2026 | Ajout au KEV de la vulnérabilité CVE-2026-145459 | Validé | ## Solutions Se référer au bulletin de sécurité de l'éditeur pour l'obtention des correctifs (cf. section Documentation)."
+    }
+   ],
+   "cves": [
+    "CVE-2026-145459",
+    "CVE-2026-114015"
+   ],
+   "revisions": [
+    {
+     "date": "2026-12-22",
+     "x": "Version initiale"
+    }
+   ],
+   "source": "CERT-FR",
+   "lang": "fr",
+   "credit": "CERT-FR (ANSSI), bulletin CERTFR-2026-AVI-1748. Contenu réutilisé sous Licence Ouverte 2.0 (Etalab).",
+   "tags": [
+    "Sécurité",
+    "Système"
+   ],
+   "score": 14,
+   "candidates": 4
+  },
   {
    "date": "2026-12-18",
    "ref": "CERTFR-2026-ALE-024",
