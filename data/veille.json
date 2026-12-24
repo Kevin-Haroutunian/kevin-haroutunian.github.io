@@ -1,19 +1,202 @@
 {
- "updated": "2026-12-23T12:14:17+00:00",
+ "updated": "2026-12-24T12:22:27+00:00",
  "source": "CERT-FR (ANSSI), contenus réutilisés sous Licence Ouverte 2.0 (Etalab)",
  "start": "2026-10-01",
- "checked_until": "2026-12-22",
+ "checked_until": "2026-12-23",
  "log": [
-  "Période analysée : 2026-12-22 → 2026-12-23",
+  "Période analysée : 2026-12-23 → 2026-12-24",
   "Alerte : 408 bulletins listés",
-  "Avis : 18125 bulletins listés",
-  "4 bulletins détaillés, 4 dans la période",
-  "  2026-12-22 [ 14] CERTFR-2026-AVI-1748 Multiples vulnérabilités dans les produits Apple",
+  "Avis : 18127 bulletins listés",
+  "3 bulletins détaillés, 2 dans la période",
+  "  2026-12-23 [  5] CERTFR-2026-AVI-1752 Vulnérabilité dans MongoDB Ops Manager",
   "CERT-FR : 1 jour(s) ajouté(s)",
-  "CISA KEV : 1 jour(s) ajouté(s), 40 jours avec des ajouts depuis le 2026-10-01",
+  "CISA KEV : 1 jour(s) ajouté(s), 41 jours avec des ajouts depuis le 2026-10-01",
   "Avis CISA : 0 jour(s) ajouté(s)"
  ],
  "entries": [
+  {
+   "date": "2026-12-23",
+   "ref": "KEV-2026-12-23",
+   "kind": "Catalogue KEV",
+   "source": "CISA",
+   "lang": "en",
+   "title": "4 failles activement exploitées : Quantum, Six Apart",
+   "summary": "La CISA a ajouté 4 vulnérabilités activement exploitées à son catalogue KEV : Quantum CatDV (CVE-2026-156441) ; Quantum CatDV (CVE-2026-156442) ; Six Apart Movable Type (CVE-2026-125615) ; Six Apart Movable Type (CVE-2026-144980).",
+   "intro": [
+    {
+     "t": "p",
+     "x": "Le catalogue KEV (Known Exploited Vulnerabilities) de la CISA recense les vulnérabilités dont l'exploitation par des attaquants est confirmée. Les agences fédérales américaines doivent les corriger avant la date limite indiquée ; c'est une référence mondiale pour prioriser les correctifs."
+    },
+    {
+     "t": "h",
+     "x": "CVE-2026-156441 : Quantum CatDV"
+    },
+    {
+     "t": "p",
+     "x": "Quantum CatDV Server Missing Authentication for Critical Function Vulnerability",
+     "l": "en"
+    },
+    {
+     "t": "p",
+     "x": "Quantum CatDV Server contains a missing authentication for critical function vulnerability that allows a remote unauthenticated attacker to create a user account, including an administrator account, and use the account to obtain authenticated access to the application.",
+     "l": "en"
+    },
+    {
+     "t": "li",
+     "x": "Action requise : Apply mitigations in accordance with vendor instructions, ensuring compliance with CISA’s BOD 26-04 Prioritizing Security Updates Based on Risk (see URL in Notes) guidance and CISA’s “Forensics Triage Requirements” (see URL in Notes). Follow applicable BOD 26-04 guidance for cloud services or discontinue use of the product if mitigations are unavailable. Stakeholders are responsible for evaluating each asset's internet exposure and ensuring adherence to BOD 26-04 patching guidelines."
+    },
+    {
+     "t": "li",
+     "x": "Date limite de correction (agences fédérales américaines) : 26 décembre 2026"
+    },
+    {
+     "t": "li",
+     "x": "Utilisée dans des campagnes de rançongiciel : non connue à ce jour"
+    },
+    {
+     "t": "h",
+     "x": "CVE-2026-156442 : Quantum CatDV"
+    },
+    {
+     "t": "p",
+     "x": "Quantum CatDV Server Improper Neutralization of Special Elements used in an SQL Command Vulnerability",
+     "l": "en"
+    },
+    {
+     "t": "p",
+     "x": "Quantum CatDV Server contains an improper neutralization of special elements used in an SQL command vulnerability that allows a highly privileged authenticated user to impact application confidentiality and integrity over the network.",
+     "l": "en"
+    },
+    {
+     "t": "li",
+     "x": "Action requise : Apply mitigations in accordance with vendor instructions, ensuring compliance with CISA’s BOD 26-04 Prioritizing Security Updates Based on Risk (see URL in Notes) guidance and CISA’s “Forensics Triage Requirements” (see URL in Notes). Follow applicable BOD 26-04 guidance for cloud services or discontinue use of the product if mitigations are unavailable. Stakeholders are responsible for evaluating each asset's internet exposure and ensuring adherence to BOD 26-04 patching guidelines."
+    },
+    {
+     "t": "li",
+     "x": "Date limite de correction (agences fédérales américaines) : 26 décembre 2026"
+    },
+    {
+     "t": "li",
+     "x": "Utilisée dans des campagnes de rançongiciel : non connue à ce jour"
+    },
+    {
+     "t": "h",
+     "x": "CVE-2026-125615 : Six Apart Movable Type"
+    },
+    {
+     "t": "p",
+     "x": "Six Apart Movable Type OS Command Injection Vulnerability",
+     "l": "en"
+    },
+    {
+     "t": "p",
+     "x": "Six Apart Movable Type contains an OS command injection vulnerability in mt-wizard.cgi that allows an unauthenticated remote attacker to execute arbitrary operating system commands by sending a specially crafted request.",
+     "l": "en"
+    },
+    {
+     "t": "li",
+     "x": "Action requise : Apply mitigations in accordance with vendor instructions, ensuring compliance with CISA’s BOD 26-04 Prioritizing Security Updates Based on Risk (see URL in Notes) guidance and CISA’s “Forensics Triage Requirements” (see URL in Notes). Follow applicable BOD 26-04 guidance for cloud services or discontinue use of the product if mitigations are unavailable. Stakeholders are responsible for evaluating each asset's internet exposure and ensuring adherence to BOD 26-04 patching guidelines."
+    },
+    {
+     "t": "li",
+     "x": "Date limite de correction (agences fédérales américaines) : 26 décembre 2026"
+    },
+    {
+     "t": "li",
+     "x": "Utilisée dans des campagnes de rançongiciel : non connue à ce jour"
+    },
+    {
+     "t": "h",
+     "x": "CVE-2026-144980 : Six Apart Movable Type"
+    },
+    {
+     "t": "p",
+     "x": "Six Apart Movable Type Observable Discrepancy Vulnerability",
+     "l": "en"
+    },
+    {
+     "t": "p",
+     "x": "Six Apart Movable Type contains an observable discrepancy vulnerability in its Data API that allows a remote, unauthenticated attacker to obtain sensitive information through list endpoints.",
+     "l": "en"
+    },
+    {
+     "t": "li",
+     "x": "Action requise : Apply mitigations in accordance with vendor instructions, ensuring compliance with CISA’s BOD 26-04 Prioritizing Security Updates Based on Risk (see URL in Notes) guidance and CISA’s “Forensics Triage Requirements” (see URL in Notes). Follow applicable BOD 26-04 guidance for cloud services or discontinue use of the product if mitigations are unavailable. Stakeholders are responsible for evaluating each asset's internet exposure and ensuring adherence to BOD 26-04 patching guidelines."
+    },
+    {
+     "t": "li",
+     "x": "Date limite de correction (agences fédérales américaines) : 26 décembre 2026"
+    },
+    {
+     "t": "li",
+     "x": "Utilisée dans des campagnes de rançongiciel : non connue à ce jour"
+    }
+   ],
+   "blocks": [],
+   "risks": [
+    "Exploitation active confirmée"
+   ],
+   "systems": [
+    "Quantum CatDV",
+    "Six Apart Movable Type"
+   ],
+   "cves": [
+    "CVE-2026-156441",
+    "CVE-2026-156442",
+    "CVE-2026-125615",
+    "CVE-2026-144980"
+   ],
+   "revisions": [],
+   "credit": "CISA (Cybersecurity and Infrastructure Security Agency, États-Unis). Œuvre du gouvernement américain, domaine public. Catalogue Known Exploited Vulnerabilities.",
+   "score": 38,
+   "tags": [
+    "Sécurité"
+   ],
+   "candidates": 4
+  },
+  {
+   "date": "2026-12-23",
+   "ref": "CERTFR-2026-AVI-1752",
+   "kind": "Avis",
+   "title": "Vulnérabilité dans MongoDB Ops Manager",
+   "summary": "Une vulnérabilité a été découverte dans MongoDB Ops Manager. Elle permet à un attaquant de provoquer un contournement de la politique de sécurité.",
+   "intro": [
+    {
+     "t": "p",
+     "x": "Une vulnérabilité a été découverte dans MongoDB Ops Manager. Elle permet à un attaquant de provoquer un contournement de la politique de sécurité."
+    }
+   ],
+   "risks": [
+    "Contournement de la politique de sécurité"
+   ],
+   "systems": [
+    "Ops Manager versions 9.0.0 antérieures ou égales à 9.0.3",
+    "Ops Manager versions 8.0.0 antérieures ou égales à 8.0.29"
+   ],
+   "blocks": [
+    {
+     "t": "p",
+     "x": "| Identifiants | CVSS | | :--------------------------------------------------------------------------------------------------- | :-----------------------------------------------------------------------------------------------------------------------------: | | [CVE-2026-155101](https://nvd.nist.gov/vuln/detail/cve-2026-155101) | [9.3](https://nvd.nist.gov/vuln-metrics/cvss/v4-calculator?&cveId=CVE-2026-155101&vector=CVSS:4.0/AV:N/AC:L/AT:N/PR:N/UI:N/VC:H/VI:H/VA:H/SC:N/SI:N/SA:N/E:X/CR:X/IR:X/AR:X/MAV:X/MAC:X/MAT:X/MPR:X/MUI:X/MVC:X/MVI:X/MVA:X/MSC:X/MSI:X/MSA:X/S:X/AU:X/R:X/V:X/RE:X/U:X&version=4.0&sourcNamee=cna@mongodb.com)| ## Solutions Se référer au bulletin de sécurité de l'éditeur pour l'obtention des correctifs (cf. section Documentation)."
+    }
+   ],
+   "cves": [
+    "CVE-2026-155101"
+   ],
+   "revisions": [
+    {
+     "date": "2026-12-23",
+     "x": "Version initiale"
+    }
+   ],
+   "source": "CERT-FR",
+   "lang": "fr",
+   "credit": "CERT-FR (ANSSI), bulletin CERTFR-2026-AVI-1752. Contenu réutilisé sous Licence Ouverte 2.0 (Etalab).",
+   "tags": [
+    "Sécurité"
+   ],
+   "score": 5,
+   "candidates": 2
+  },
   {
    "date": "2026-12-22",
    "ref": "KEV-2026-12-22",
