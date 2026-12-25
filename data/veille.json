@@ -1,19 +1,74 @@
 {
- "updated": "2026-12-24T12:22:27+00:00",
+ "updated": "2026-12-25T12:07:52+00:00",
  "source": "CERT-FR (ANSSI), contenus réutilisés sous Licence Ouverte 2.0 (Etalab)",
  "start": "2026-10-01",
- "checked_until": "2026-12-23",
+ "checked_until": "2026-12-24",
  "log": [
-  "Période analysée : 2026-12-23 → 2026-12-24",
-  "Alerte : 408 bulletins listés",
-  "Avis : 18127 bulletins listés",
-  "3 bulletins détaillés, 2 dans la période",
-  "  2026-12-23 [  5] CERTFR-2026-AVI-1752 Vulnérabilité dans MongoDB Ops Manager",
+  "Période analysée : 2026-12-24 → 2026-12-25",
+  "Alerte : 409 bulletins listés",
+  "Avis : 18128 bulletins listés",
+  "2 bulletins détaillés, 2 dans la période",
+  "  2026-12-24 [ 38] CERTFR-2026-ALE-025 Multiples vulnérabilités dans les produits Papercut",
   "CERT-FR : 1 jour(s) ajouté(s)",
-  "CISA KEV : 1 jour(s) ajouté(s), 41 jours avec des ajouts depuis le 2026-10-01",
+  "CISA KEV : 0 jour(s) ajouté(s), 41 jours avec des ajouts depuis le 2026-10-01",
   "Avis CISA : 0 jour(s) ajouté(s)"
  ],
  "entries": [
+  {
+   "date": "2026-12-24",
+   "ref": "CERTFR-2026-ALE-025",
+   "kind": "Alerte",
+   "title": "Multiples vulnérabilités dans les produits Papercut",
+   "summary": "Le 24 décembre 2026, l'éditeur PaperCut a publié une annonce anticipée d'une mise à jour de sécurité importante des produits PaperCut NG et MF, planifiée le 29 décembre 2026. Les identifiants CVE ainsi que les détails techniques des vulnérabilités correspondantes seront publiés avec cette mise à jour.",
+   "intro": [
+    {
+     "t": "p",
+     "x": "Le 24 décembre 2026, l'éditeur PaperCut a publié une annonce anticipée d'une mise à jour de sécurité importante des produits PaperCut NG et MF, planifiée le 29 décembre 2026. Les identifiants CVE ainsi que les détails techniques des vulnérabilités correspondantes seront publiés avec cette mise à jour."
+    },
+    {
+     "t": "p",
+     "x": "Selon l'éditeur, des attaques multi-étapes complexes générées par intelligence artificielle sont actuellement développées et utilisées contre les serveurs PaperCut NG et MF, et des exploitations ciblées de serveurs accessibles depuis Internet ont été observées. Il s'agit de la seconde campagne d'attaques assistées par intelligence artificielle visant ces produits en quelques mois. Selon l'éditeur, cette campagne serait délibérément programmée pendant la période de fin d'année pour tirer parti de la réduction des effectifs."
+    },
+    {
+     "t": "p",
+     "x": "Les administrateurs ayant appliqué la mise à jour du 10 décembre 2026 sont également concernés : les versions 26.0.7 et 25.0.14 n'incluent pas l'ensemble des correctifs de la prochaine version. Selon l'éditeur, les produits PaperCut Hive, PaperCut Pocket, Mobility Print et Print Deploy ne sont pas affectés."
+    }
+   ],
+   "risks": [
+    "Non spécifié par l'éditeur"
+   ],
+   "systems": [
+    "PaperCut MF versions 26.0.x antérieures à 26.0.8",
+    "PaperCut NG versions 25.0.x antérieures à 25.0.15",
+    "PaperCut MF versions 25.0.x antérieures à 25.0.15",
+    "PaperCut MF versions 24 et antérieures",
+    "PaperCut NG versions 26.0.x antérieures à 26.0.8",
+    "PaperCut NG versions 24 et antérieures"
+   ],
+   "blocks": [
+    {
+     "t": "p",
+     "x": "## Recherches de compromission L'éditeur recommande de rechercher ces indicateurs de compromission suivants : * Présence de comptes administrateurs ou de comptes utilisateurs inconnus de l'équipe d'administration ; * Entrées de journal attestant la création puis la suppression de comptes, ou des modifications inattendues de droits administrateur ; * Actions de scan, modifications de Site Servers ou de configuration non effectuées par l'équipe ; * Présence de fichiers de plugin non installés par l'équipe dans le répertoire [install dir]/server/lib-ext/ ; * Fichier de journal server.log absent, tronqué ou modifié ; * Redémarrages de service inexpliqués ; * Connexions sortantes inconnues du serveur applicatif (Application Server) vers des adresses non familières ; * Alertes des outils de sécurité (EDR, WAF, SIEM, IDS/IPS) impliquant le serveur applicatif PaperCut. ## Contournements provisoires L'éditeur recommande de bloquer immédiatement l'ensemble des connexions entrantes depuis Internet vers les serveurs PaperCut exposés, y compris les accès au travers d'un proxy inverse (reverse proxy), dans l'attente de la publication du correctif. Pour l'administration ou les services à distance, l'éditeur recommande de recourir à un VPN (Virtual Private Network). Le masquage de l'adresse ou le changement de port ne constitue pas une protection. Les recommandations détaillées sont décrites dans la documentation de l'éditeur (cf. section Documentation). ## Solutions La mise à jour corrective des produits PaperCut NG et MF (versions 26.0.8 et 25.0.15) sera publiée le 29 décembre 2026. Elle sera disponible au travers de la fonctionnalité de vérification des mises à jour intégrée au produit (cf. section Documentation)."
+    }
+   ],
+   "cves": [],
+   "revisions": [
+    {
+     "date": "2026-12-24",
+     "x": "Version initiale"
+    }
+   ],
+   "source": "CERT-FR",
+   "lang": "fr",
+   "credit": "CERT-FR (ANSSI), bulletin CERTFR-2026-ALE-025. Contenu réutilisé sous Licence Ouverte 2.0 (Etalab).",
+   "tags": [
+    "Sécurité",
+    "Réseau",
+    "Système"
+   ],
+   "score": 38,
+   "candidates": 2
+  },
   {
    "date": "2026-12-23",
    "ref": "KEV-2026-12-23",
