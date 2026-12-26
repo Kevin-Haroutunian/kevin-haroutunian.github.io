@@ -1,15 +1,15 @@
 {
- "updated": "2026-12-25T12:07:52+00:00",
+ "updated": "2026-12-26T11:37:52+00:00",
  "source": "CERT-FR (ANSSI), contenus réutilisés sous Licence Ouverte 2.0 (Etalab)",
  "start": "2026-10-01",
- "checked_until": "2026-12-24",
+ "checked_until": "2026-12-25",
  "log": [
-  "Période analysée : 2026-12-24 → 2026-12-25",
+  "Période analysée : 2026-12-25 → 2026-12-26",
   "Alerte : 409 bulletins listés",
   "Avis : 18128 bulletins listés",
-  "2 bulletins détaillés, 2 dans la période",
-  "  2026-12-24 [ 38] CERTFR-2026-ALE-025 Multiples vulnérabilités dans les produits Papercut",
-  "CERT-FR : 1 jour(s) ajouté(s)",
+  "Rattrapage à partir de CERTFR-2026-AVI-0",
+  "0 bulletins détaillés, 0 dans la période",
+  "CERT-FR : 0 jour(s) ajouté(s)",
   "CISA KEV : 0 jour(s) ajouté(s), 41 jours avec des ajouts depuis le 2026-10-01",
   "Avis CISA : 0 jour(s) ajouté(s)"
  ],
