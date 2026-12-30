@@ -1,19 +1,208 @@
 {
- "updated": "2026-12-29T13:28:13+00:00",
+ "updated": "2026-12-30T12:45:50+00:00",
  "source": "CERT-FR (ANSSI), contenus réutilisés sous Licence Ouverte 2.0 (Etalab)",
  "start": "2026-10-01",
- "checked_until": "2026-12-28",
+ "checked_until": "2026-12-29",
  "log": [
-  "Période analysée : 2026-12-28 → 2026-12-29",
+  "Période analysée : 2026-12-29 → 2026-12-30",
   "Alerte : 409 bulletins listés",
-  "Avis : 18131 bulletins listés",
-  "3 bulletins détaillés, 3 dans la période",
-  "  2026-12-28 [ 16] CERTFR-2026-AVI-1756 Multiples vulnérabilités dans easypanel",
+  "Avis : 18132 bulletins listés",
+  "Rattrapage à partir de CERTFR-2026-AVI-0",
+  "3 bulletins détaillés, 1 dans la période",
+  "  2026-12-30 [ 14] CERTFR-2026-AVI-1757 Multiples vulnérabilités dans les produits Systancia",
   "CERT-FR : 1 jour(s) ajouté(s)",
-  "CISA KEV : 1 jour(s) ajouté(s), 42 jours avec des ajouts depuis le 2026-10-01",
+  "CISA KEV : 1 jour(s) ajouté(s), 43 jours avec des ajouts depuis le 2026-10-01",
   "Avis CISA : 0 jour(s) ajouté(s)"
  ],
  "entries": [
+  {
+   "date": "2026-12-30",
+   "ref": "CERTFR-2026-AVI-1757",
+   "kind": "Avis",
+   "title": "Multiples vulnérabilités dans les produits Systancia",
+   "summary": "De multiples vulnérabilités ont été découvertes dans les produits Systancia. Elles permettent à un attaquant de provoquer une exécution de code arbitraire à distance et une élévation de privilèges.",
+   "intro": [
+    {
+     "t": "p",
+     "x": "De multiples vulnérabilités ont été découvertes dans les produits Systancia. Elles permettent à un attaquant de provoquer une exécution de code arbitraire à distance et une élévation de privilèges."
+    }
+   ],
+   "risks": [
+    "Exécution de code arbitraire à distance",
+    "Élévation de privilèges"
+   ],
+   "systems": [
+    "CyberElements Cleanroom versions 4.6.1 et antérieures",
+    "CyberElements Gate versions 8.9.1 et antérieures"
+   ],
+   "blocks": [
+    {
+     "t": "p",
+     "x": "| Identifiants | CVSS | | :--------------------------------------------------------------------------------------------------- | :-----------------------------------------------------------------------------------------------------------------------------: | | [CVE-2026-145722](https://nvd.nist.gov/vuln/detail/cve-2026-145722) | [10](https://nvd.nist.gov/vuln-metrics/cvss/v3-calculator?cveId=CVE-2026-145722&vector=CVSS:4.0/AV:N/AC:L/AT:N/PR:N/UI:N/VC:H/VI:H/VA:H/SC:H/SI:H/SA:H/E:A/CR:X/IR:X/AR:X/MAV:X/MAC:X/MAT:X/MPR:X/MUI:X/MVC:X/MVI:X/MVA:X/MSC:X/MSI:X/MSA:X/S:X/AU:X/R:X/V:X/RE:X/U:X&version=4.0&sourceName=CISA-ADP)| | [CVE-2026-145723](https://nvd.nist.gov/vuln/detail/cve-2026-145723) | [8.5](https://nvd.nist.gov/vuln-metrics/cvss/v3-calculator?cveId=CVE-2026-145723&vector=CVSS:4.0/AV:L/AC:L/AT:N/PR:L/UI:N/VC:H/VI:H/VA:H/SC:N/SI:N/SA:N/E:A/CR:X/IR:X/AR:X/MAV:X/MAC:X/MAT:X/MPR:X/MUI:X/MVC:X/MVI:X/MVA:X/MSC:X/MSI:X/MSA:X/S:X/AU:X/R:X/V:X/RE:X/U:X&version=4.0&sourceName=CISA-ADP)| ## Exploitation | Type | Date | Référence | Confiance | |--------------|------------------|----------------------------------------------------------------------------------------------------|------------| | Exploitation | 28 décembre 2026 | Le CERT-FR a connaissance d'exploitation | Validé | ## Solutions Se référer au bulletin de sécurité de l'éditeur pour l'obtention des correctifs (cf. section Documentation)."
+    }
+   ],
+   "cves": [
+    "CVE-2026-145723",
+    "CVE-2026-145722"
+   ],
+   "revisions": [
+    {
+     "date": "2026-12-30",
+     "x": "Version initiale"
+    }
+   ],
+   "source": "CERT-FR",
+   "lang": "fr",
+   "credit": "CERT-FR (ANSSI), bulletin CERTFR-2026-AVI-1757. Contenu réutilisé sous Licence Ouverte 2.0 (Etalab).",
+   "tags": [
+    "Sécurité"
+   ],
+   "score": 14,
+   "candidates": 1
+  },
+  {
+   "date": "2026-12-29",
+   "ref": "KEV-2026-12-29",
+   "kind": "Catalogue KEV",
+   "source": "CISA",
+   "lang": "en",
+   "title": "4 failles activement exploitées : CAREL, GLPI Project / Teclib, Validator…",
+   "summary": "La CISA a ajouté 4 vulnérabilités activement exploitées à son catalogue KEV : CAREL boss Supervisors (CVE-2026-149358) ; GLPI Project / Teclib GLPI (CVE-2020-15175) ; Validator Nu.Validator (CVE-2026-161211) ; pluginsGLPI GenericObject (CVE-2026-52728).",
+   "intro": [
+    {
+     "t": "p",
+     "x": "Le catalogue KEV (Known Exploited Vulnerabilities) de la CISA recense les vulnérabilités dont l'exploitation par des attaquants est confirmée. Les agences fédérales américaines doivent les corriger avant la date limite indiquée ; c'est une référence mondiale pour prioriser les correctifs."
+    },
+    {
+     "t": "h",
+     "x": "CVE-2026-149358 : CAREL boss Supervisors"
+    },
+    {
+     "t": "p",
+     "x": "CAREL boss Supervisors Use of Weak Credentials Vulnerability",
+     "l": "en"
+    },
+    {
+     "t": "p",
+     "x": "CAREL boss supervisors contain a use of weak credentials vulnerability that allows a remote attacker with access to the web management interface to use predictable credentials for a built-in privileged account. Successful exploitation can provide administrative access, expose supervision data, and allow changes to settings such as set points, schedules, and alarms, potentially disrupting refrigeration and HVAC supervision.",
+     "l": "en"
+    },
+    {
+     "t": "li",
+     "x": "Action requise : Apply mitigations in accordance with vendor instructions, ensuring compliance with CISA’s BOD 26-04 Prioritizing Security Updates Based on Risk (see URL in Notes) guidance and CISA’s “Forensics Triage Requirements” (see URL in Notes). Follow applicable BOD 26-04 guidance for cloud services or discontinue use of the product if mitigations are unavailable. Stakeholders are responsible for evaluating each asset's internet exposure and ensuring adherence to BOD 26-04 patching guidelines."
+    },
+    {
+     "t": "li",
+     "x": "Date limite de correction (agences fédérales américaines) : 1 janvier 2027"
+    },
+    {
+     "t": "li",
+     "x": "Utilisée dans des campagnes de rançongiciel : non connue à ce jour"
+    },
+    {
+     "t": "h",
+     "x": "CVE-2020-15175 : GLPI Project / Teclib GLPI"
+    },
+    {
+     "t": "p",
+     "x": "Teclib GLPI Files or Directories Accessible to External Parties Vulnerability",
+     "l": "en"
+    },
+    {
+     "t": "p",
+     "x": "Teclib GLPI contains a files or directories accessible to external parties vulnerability in the pluginimage.send.php endpoint. An unauthenticated remote attacker can submit crafted parameters that remove the .htaccess file protecting GLPI's files directory, potentially exposing sensitive files including logs and user sessions and enabling theft of administrator session credentials.",
+     "l": "en"
+    },
+    {
+     "t": "li",
+     "x": "Action requise : Apply mitigations in accordance with vendor instructions, ensuring compliance with CISA’s BOD 26-04 Prioritizing Security Updates Based on Risk (see URL in Notes) guidance and CISA’s “Forensics Triage Requirements” (see URL in Notes). Follow applicable BOD 26-04 guidance for cloud services or discontinue use of the product if mitigations are unavailable. Stakeholders are responsible for evaluating each asset's internet exposure and ensuring adherence to BOD 26-04 patching guidelines."
+    },
+    {
+     "t": "li",
+     "x": "Date limite de correction (agences fédérales américaines) : 1 janvier 2027"
+    },
+    {
+     "t": "li",
+     "x": "Utilisée dans des campagnes de rançongiciel : non connue à ce jour"
+    },
+    {
+     "t": "h",
+     "x": "CVE-2026-161211 : Validator Nu.Validator"
+    },
+    {
+     "t": "p",
+     "x": "Validator Nu.Validator Improper Control of Generation of Code Vulnerability",
+     "l": "en"
+    },
+    {
+     "t": "p",
+     "x": "Validator Nu.Validator contains an improper control of generation of code vulnerability which can allow an unauthenticated remote attacker to supply a malicious schema to an affected checker web service, which can result in arbitrary command execution in the context of the user running the checker service.",
+     "l": "en"
+    },
+    {
+     "t": "li",
+     "x": "Action requise : Apply mitigations in accordance with vendor instructions, ensuring compliance with CISA’s BOD 26-04 Prioritizing Security Updates Based on Risk (see URL in Notes) guidance and CISA’s “Forensics Triage Requirements” (see URL in Notes). Follow applicable BOD 26-04 guidance for cloud services or discontinue use of the product if mitigations are unavailable. Stakeholders are responsible for evaluating each asset's internet exposure and ensuring adherence to BOD 26-04 patching guidelines."
+    },
+    {
+     "t": "li",
+     "x": "Date limite de correction (agences fédérales américaines) : 1 janvier 2027"
+    },
+    {
+     "t": "li",
+     "x": "Utilisée dans des campagnes de rançongiciel : non connue à ce jour"
+    },
+    {
+     "t": "h",
+     "x": "CVE-2026-52728 : pluginsGLPI GenericObject"
+    },
+    {
+     "t": "p",
+     "x": "pluginsGLPI GenericObject Improper Control of Generation of Code Vulnerability",
+     "l": "en"
+    },
+    {
+     "t": "p",
+     "x": "pluginsGLPI GenericObject contains an improper control of generation of code vulnerability in object-type name handling. An authenticated user with permission to update GenericObject object types can inject PHP code into generated locale files, leading to arbitrary code execution in the web-server context. The vulnerability has been observed chained with a separate authorization weakness to achieve unauthenticated remote code execution.",
+     "l": "en"
+    },
+    {
+     "t": "li",
+     "x": "Action requise : Apply mitigations in accordance with vendor instructions, ensuring compliance with CISA’s BOD 26-04 Prioritizing Security Updates Based on Risk (see URL in Notes) guidance and CISA’s “Forensics Triage Requirements” (see URL in Notes). Follow applicable BOD 26-04 guidance for cloud services or discontinue use of the product if mitigations are unavailable. Stakeholders are responsible for evaluating each asset's internet exposure and ensuring adherence to BOD 26-04 patching guidelines."
+    },
+    {
+     "t": "li",
+     "x": "Date limite de correction (agences fédérales américaines) : 1 janvier 2027"
+    },
+    {
+     "t": "li",
+     "x": "Utilisée dans des campagnes de rançongiciel : non connue à ce jour"
+    }
+   ],
+   "blocks": [],
+   "risks": [
+    "Exploitation active confirmée"
+   ],
+   "systems": [
+    "CAREL boss Supervisors",
+    "GLPI Project / Teclib GLPI",
+    "Validator Nu.Validator",
+    "pluginsGLPI GenericObject"
+   ],
+   "cves": [
+    "CVE-2026-149358",
+    "CVE-2020-15175",
+    "CVE-2026-161211",
+    "CVE-2026-52728"
+   ],
+   "revisions": [],
+   "credit": "CISA (Cybersecurity and Infrastructure Security Agency, États-Unis). Œuvre du gouvernement américain, domaine public. Catalogue Known Exploited Vulnerabilities.",
+   "score": 48,
+   "tags": [
+    "Sécurité",
+    "Système"
+   ],
+   "candidates": 4
+  },
   {
    "date": "2026-12-28",
    "ref": "KEV-2026-12-28",
