@@ -1,20 +1,270 @@
 {
- "updated": "2026-12-30T12:45:50+00:00",
+ "updated": "2026-12-31T13:01:10+00:00",
  "source": "CERT-FR (ANSSI), contenus réutilisés sous Licence Ouverte 2.0 (Etalab)",
  "start": "2026-10-01",
- "checked_until": "2026-12-29",
+ "checked_until": "2026-12-30",
  "log": [
-  "Période analysée : 2026-12-29 → 2026-12-30",
+  "Période analysée : 2026-12-30 → 2026-12-31",
   "Alerte : 409 bulletins listés",
-  "Avis : 18132 bulletins listés",
-  "Rattrapage à partir de CERTFR-2026-AVI-0",
-  "3 bulletins détaillés, 1 dans la période",
-  "  2026-12-30 [ 14] CERTFR-2026-AVI-1757 Multiples vulnérabilités dans les produits Systancia",
-  "CERT-FR : 1 jour(s) ajouté(s)",
-  "CISA KEV : 1 jour(s) ajouté(s), 43 jours avec des ajouts depuis le 2026-10-01",
+  "Avis : 18134 bulletins listés",
+  "3 bulletins détaillés, 3 dans la période",
+  "CERT-FR : 0 jour(s) ajouté(s)",
+  "CISA KEV : 1 jour(s) ajouté(s), 44 jours avec des ajouts depuis le 2026-10-01",
   "Avis CISA : 0 jour(s) ajouté(s)"
  ],
  "entries": [
+  {
+   "date": "2026-12-30",
+   "ref": "KEV-2026-12-30",
+   "kind": "Catalogue KEV",
+   "source": "CISA",
+   "lang": "en",
+   "title": "8 failles activement exploitées : Broadcom, PaperCut, Trellix",
+   "summary": "La CISA a ajouté 8 vulnérabilités activement exploitées à son catalogue KEV : Broadcom VMware vCenter (CVE-2026-149566) ; PaperCut PaperCut NG/MF (CVE-2026-160616) ; PaperCut NG/MF (CVE-2026-160618) ; PaperCut MF (CVE-2026-160619) ; PaperCut PaperCut NG/MF (CVE-2026-94182) ; Trellix Trellix HX Console (CVE-2026-107101) ; Trellix Trellix.",
+   "intro": [
+    {
+     "t": "p",
+     "x": "Le catalogue KEV (Known Exploited Vulnerabilities) de la CISA recense les vulnérabilités dont l'exploitation par des attaquants est confirmée. Les agences fédérales américaines doivent les corriger avant la date limite indiquée ; c'est une référence mondiale pour prioriser les correctifs."
+    },
+    {
+     "t": "h",
+     "x": "CVE-2026-149566 : Broadcom VMware vCenter"
+    },
+    {
+     "t": "p",
+     "x": "Broadcom VMware vCenter OS Command Injection Vulnerability",
+     "l": "en"
+    },
+    {
+     "t": "p",
+     "x": "Broadcom VMware vCenter contains an OS command injection vulnerability in the sendmail workflow that allows an authenticated attacker with administrative privileges and network access to execute arbitrary commands on vCenter.",
+     "l": "en"
+    },
+    {
+     "t": "li",
+     "x": "Action requise : Apply mitigations in accordance with vendor instructions, ensuring compliance with CISA’s BOD 26-04 Prioritizing Security Updates Based on Risk (see URL in Notes) guidance and CISA’s “Forensics Triage Requirements” (see URL in Notes). Follow applicable BOD 26-04 guidance for cloud services or discontinue use of the product if mitigations are unavailable. Stakeholders are responsible for evaluating each asset's internet exposure and ensuring adherence to BOD 26-04 patching guidelines."
+    },
+    {
+     "t": "li",
+     "x": "Date limite de correction (agences fédérales américaines) : 2 janvier 2027"
+    },
+    {
+     "t": "li",
+     "x": "Utilisée dans des campagnes de rançongiciel : non connue à ce jour"
+    },
+    {
+     "t": "h",
+     "x": "CVE-2026-160616 : PaperCut PaperCut NG/MF"
+    },
+    {
+     "t": "p",
+     "x": "PaperCut NG/MF Insufficient Granularity of Access Control Vulnerability",
+     "l": "en"
+    },
+    {
+     "t": "p",
+     "x": "PaperCut NG/MF contains an insufficient granularity of access control vulnerability in an external API that allows an authenticated nonprivileged attacker to modify restricted configuration and security settings.",
+     "l": "en"
+    },
+    {
+     "t": "li",
+     "x": "Action requise : Apply mitigations in accordance with vendor instructions, ensuring compliance with CISA’s BOD 26-04 Prioritizing Security Updates Based on Risk (see URL in Notes) guidance and CISA’s “Forensics Triage Requirements” (see URL in Notes). Follow applicable BOD 26-04 guidance for cloud services or discontinue use of the product if mitigations are unavailable. Stakeholders are responsible for evaluating each asset's internet exposure and ensuring adherence to BOD 26-04 patching guidelines."
+    },
+    {
+     "t": "li",
+     "x": "Date limite de correction (agences fédérales américaines) : 13 janvier 2027"
+    },
+    {
+     "t": "li",
+     "x": "Utilisée dans des campagnes de rançongiciel : non connue à ce jour"
+    },
+    {
+     "t": "h",
+     "x": "CVE-2026-160618 : PaperCut NG/MF"
+    },
+    {
+     "t": "p",
+     "x": "PaperCut MF External Control of File Name or Path Vulnerability",
+     "l": "en"
+    },
+    {
+     "t": "p",
+     "x": "PaperCut MF contains an external control of file name or path vulnerability that can allow a privileged attacker to write attacker-controlled content to locations writable by the Application Server account.",
+     "l": "en"
+    },
+    {
+     "t": "li",
+     "x": "Action requise : Apply mitigations in accordance with vendor instructions, ensuring compliance with CISA’s BOD 26-04 Prioritizing Security Updates Based on Risk (see URL in Notes) guidance and CISA’s “Forensics Triage Requirements” (see URL in Notes). Follow applicable BOD 26-04 guidance for cloud services or discontinue use of the product if mitigations are unavailable. Stakeholders are responsible for evaluating each asset's internet exposure and ensuring adherence to BOD 26-04 patching guidelines."
+    },
+    {
+     "t": "li",
+     "x": "Date limite de correction (agences fédérales américaines) : 13 janvier 2027"
+    },
+    {
+     "t": "li",
+     "x": "Utilisée dans des campagnes de rançongiciel : non connue à ce jour"
+    },
+    {
+     "t": "h",
+     "x": "CVE-2026-160619 : PaperCut MF"
+    },
+    {
+     "t": "p",
+     "x": "PaperCut MF Deserialization of Untrusted Data Vulnerability",
+     "l": "en"
+    },
+    {
+     "t": "p",
+     "x": "PaperCut MF contains a deserialization of untrusted data vulnerability that can allow an attacker able to place a crafted file in a sensitive location to execute arbitrary code with Application Server privileges.",
+     "l": "en"
+    },
+    {
+     "t": "li",
+     "x": "Action requise : Apply mitigations in accordance with vendor instructions, ensuring compliance with CISA’s BOD 26-04 Prioritizing Security Updates Based on Risk (see URL in Notes) guidance and CISA’s “Forensics Triage Requirements” (see URL in Notes). Follow applicable BOD 26-04 guidance for cloud services or discontinue use of the product if mitigations are unavailable. Stakeholders are responsible for evaluating each asset's internet exposure and ensuring adherence to BOD 26-04 patching guidelines."
+    },
+    {
+     "t": "li",
+     "x": "Date limite de correction (agences fédérales américaines) : 2 janvier 2027"
+    },
+    {
+     "t": "li",
+     "x": "Utilisée dans des campagnes de rançongiciel : non connue à ce jour"
+    },
+    {
+     "t": "h",
+     "x": "CVE-2026-94182 : PaperCut PaperCut NG/MF"
+    },
+    {
+     "t": "p",
+     "x": "PaperCut NG/MF Weak Authentication Vulnerability",
+     "l": "en"
+    },
+    {
+     "t": "p",
+     "x": "PaperCut NG/MF contains a weak authentication vulnerability in its Release Station XML-RPC functionality that can allow an unauthenticated remote attacker to obtain a valid authentication token and access protected application functionality.",
+     "l": "en"
+    },
+    {
+     "t": "li",
+     "x": "Action requise : Apply mitigations in accordance with vendor instructions, ensuring compliance with CISA’s BOD 26-04 Prioritizing Security Updates Based on Risk (see URL in Notes) guidance and CISA’s “Forensics Triage Requirements” (see URL in Notes). Follow applicable BOD 26-04 guidance for cloud services or discontinue use of the product if mitigations are unavailable. Stakeholders are responsible for evaluating each asset's internet exposure and ensuring adherence to BOD 26-04 patching guidelines."
+    },
+    {
+     "t": "li",
+     "x": "Date limite de correction (agences fédérales américaines) : 2 janvier 2027"
+    },
+    {
+     "t": "li",
+     "x": "Utilisée dans des campagnes de rançongiciel : non connue à ce jour"
+    },
+    {
+     "t": "h",
+     "x": "CVE-2026-107101 : Trellix Trellix HX Console"
+    },
+    {
+     "t": "p",
+     "x": "Trellix HX Console Authentication Bypass by Spoofing Vulnerability",
+     "l": "en"
+    },
+    {
+     "t": "p",
+     "x": "Trellix HX Console contains an authentication bypass by spoofing vulnerability caused by improper Host header validation. An unauthenticated remote attacker can inject a crafted Host header to bypass authentication and gain access to protected information. This vulnerability can be chained with CVE-2026-107105 and CVE-2026-13403.",
+     "l": "en"
+    },
+    {
+     "t": "li",
+     "x": "Action requise : Apply mitigations in accordance with vendor instructions, ensuring compliance with CISA’s BOD 26-04 Prioritizing Security Updates Based on Risk (see URL in Notes) guidance and CISA’s “Forensics Triage Requirements” (see URL in Notes). Follow applicable BOD 26-04 guidance for cloud services or discontinue use of the product if mitigations are unavailable. Stakeholders are responsible for evaluating each asset's internet exposure and ensuring adherence to BOD 26-04 patching guidelines."
+    },
+    {
+     "t": "li",
+     "x": "Date limite de correction (agences fédérales américaines) : 2 janvier 2027"
+    },
+    {
+     "t": "li",
+     "x": "Utilisée dans des campagnes de rançongiciel : non connue à ce jour"
+    },
+    {
+     "t": "h",
+     "x": "CVE-2026-107105 : Trellix Trellix HX Console"
+    },
+    {
+     "t": "p",
+     "x": "Trellix HX Console Authentication Bypass Using an Alternate Path or Channel Vulnerability",
+     "l": "en"
+    },
+    {
+     "t": "p",
+     "x": "Trellix HX Console contains an authentication bypass using an alternate path or channel vulnerability. An unauthenticated remote attacker with network access to an affected HX Console may send specially crafted data to bypass application authorization controls and upload arbitrary files to the security-content update directory. This vulnerability can be chained with CVE-2026-107101 and CVE-2026-13403.",
+     "l": "en"
+    },
+    {
+     "t": "li",
+     "x": "Action requise : Apply mitigations in accordance with vendor instructions, ensuring compliance with CISA’s BOD 26-04 Prioritizing Security Updates Based on Risk (see URL in Notes) guidance and CISA’s “Forensics Triage Requirements” (see URL in Notes). Follow applicable BOD 26-04 guidance for cloud services or discontinue use of the product if mitigations are unavailable. Stakeholders are responsible for evaluating each asset's internet exposure and ensuring adherence to BOD 26-04 patching guidelines."
+    },
+    {
+     "t": "li",
+     "x": "Date limite de correction (agences fédérales américaines) : 2 janvier 2027"
+    },
+    {
+     "t": "li",
+     "x": "Utilisée dans des campagnes de rançongiciel : non connue à ce jour"
+    },
+    {
+     "t": "h",
+     "x": "CVE-2026-13403 : Trellix Trellix HX Console"
+    },
+    {
+     "t": "p",
+     "x": "Trellix HX Console Server-Side Request Forgery Vulnerability",
+     "l": "en"
+    },
+    {
+     "t": "p",
+     "x": "Trellix HX Console contains a server-side request forgery vulnerability in an unauthenticated PDF generation endpoint. An unauthenticated remote attacker can supply an arbitrary code query parameter that causes server-side requests and permits arbitrary command execution. This vulnerability can be chained with CVE-2026-107101 and CVE-2026-107105.",
+     "l": "en"
+    },
+    {
+     "t": "li",
+     "x": "Action requise : Apply mitigations in accordance with vendor instructions, ensuring compliance with CISA’s BOD 26-04 Prioritizing Security Updates Based on Risk (see URL in Notes) guidance and CISA’s “Forensics Triage Requirements” (see URL in Notes). Follow applicable BOD 26-04 guidance for cloud services or discontinue use of the product if mitigations are unavailable. Stakeholders are responsible for evaluating each asset's internet exposure and ensuring adherence to BOD 26-04 patching guidelines."
+    },
+    {
+     "t": "li",
+     "x": "Date limite de correction (agences fédérales américaines) : 2 janvier 2027"
+    },
+    {
+     "t": "li",
+     "x": "Utilisée dans des campagnes de rançongiciel : non connue à ce jour"
+    }
+   ],
+   "blocks": [],
+   "risks": [
+    "Exploitation active confirmée"
+   ],
+   "systems": [
+    "Broadcom VMware vCenter",
+    "PaperCut PaperCut NG/MF",
+    "PaperCut NG/MF",
+    "PaperCut MF",
+    "Trellix Trellix HX Console"
+   ],
+   "cves": [
+    "CVE-2026-149566",
+    "CVE-2026-160616",
+    "CVE-2026-160618",
+    "CVE-2026-160619",
+    "CVE-2026-94182",
+    "CVE-2026-107101",
+    "CVE-2026-107105",
+    "CVE-2026-13403"
+   ],
+   "revisions": [],
+   "credit": "CISA (Cybersecurity and Infrastructure Security Agency, États-Unis). Œuvre du gouvernement américain, domaine public. Catalogue Known Exploited Vulnerabilities.",
+   "score": 44,
+   "tags": [
+    "Sécurité",
+    "Système"
+   ],
+   "candidates": 8
+  },
   {
    "date": "2026-12-30",
    "ref": "CERTFR-2026-AVI-1757",
