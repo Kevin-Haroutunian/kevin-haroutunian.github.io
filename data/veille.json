@@ -1,18 +1,76 @@
 {
- "updated": "2026-12-31T13:01:10+00:00",
+ "updated": "2027-01-01T13:35:38+00:00",
  "source": "CERT-FR (ANSSI), contenus réutilisés sous Licence Ouverte 2.0 (Etalab)",
  "start": "2026-10-01",
- "checked_until": "2026-12-30",
+ "checked_until": "2026-12-31",
  "log": [
-  "Période analysée : 2026-12-30 → 2026-12-31",
+  "Période analysée : 2026-12-31 → 2027-01-01",
   "Alerte : 409 bulletins listés",
   "Avis : 18134 bulletins listés",
-  "3 bulletins détaillés, 3 dans la période",
+  "1 bulletins détaillés, 0 dans la période",
   "CERT-FR : 0 jour(s) ajouté(s)",
-  "CISA KEV : 1 jour(s) ajouté(s), 44 jours avec des ajouts depuis le 2026-10-01",
+  "CISA KEV : 1 jour(s) ajouté(s), 45 jours avec des ajouts depuis le 2026-10-01",
   "Avis CISA : 0 jour(s) ajouté(s)"
  ],
  "entries": [
+  {
+   "date": "2026-12-31",
+   "ref": "KEV-2026-12-31",
+   "kind": "Catalogue KEV",
+   "source": "CISA",
+   "lang": "en",
+   "title": "Faille activement exploitée dans Halo Service Solutions HaloPSA",
+   "summary": "La CISA a ajouté 1 vulnérabilité activement exploitée à son catalogue KEV : Halo Service Solutions HaloPSA (CVE-2026-160777).",
+   "intro": [
+    {
+     "t": "p",
+     "x": "Le catalogue KEV (Known Exploited Vulnerabilities) de la CISA recense les vulnérabilités dont l'exploitation par des attaquants est confirmée. Les agences fédérales américaines doivent les corriger avant la date limite indiquée ; c'est une référence mondiale pour prioriser les correctifs."
+    },
+    {
+     "t": "h",
+     "x": "CVE-2026-160777 : Halo Service Solutions HaloPSA"
+    },
+    {
+     "t": "p",
+     "x": "Halo Service Solutions HaloPSA Authentication Bypass Using an Alternate Path or Channel Vulnerability",
+     "l": "en"
+    },
+    {
+     "t": "p",
+     "x": "Halo Service Solutions HaloPSA contains an authentication bypass using an alternate path or channel vulnerability in the /api/Tickets endpoint that allows an unauthenticated attacker to access trusted ticket-import functionality and execute attacker-controlled SQL operations as the HaloPSA database login. This can be used to create an Administrator API application, reset administrator passwords, and delete tickets.",
+     "l": "en"
+    },
+    {
+     "t": "li",
+     "x": "Action requise : Apply mitigations in accordance with vendor instructions, ensuring compliance with CISA’s BOD 26-04 Prioritizing Security Updates Based on Risk (see URL in Notes) guidance and CISA’s “Forensics Triage Requirements” (see URL in Notes). Follow applicable BOD 26-04 guidance for cloud services or discontinue use of the product if mitigations are unavailable. Stakeholders are responsible for evaluating each asset's internet exposure and ensuring adherence to BOD 26-04 patching guidelines."
+    },
+    {
+     "t": "li",
+     "x": "Date limite de correction (agences fédérales américaines) : 3 janvier 2027"
+    },
+    {
+     "t": "li",
+     "x": "Utilisée dans des campagnes de rançongiciel : non connue à ce jour"
+    }
+   ],
+   "blocks": [],
+   "risks": [
+    "Exploitation active confirmée"
+   ],
+   "systems": [
+    "Halo Service Solutions HaloPSA"
+   ],
+   "cves": [
+    "CVE-2026-160777"
+   ],
+   "revisions": [],
+   "credit": "CISA (Cybersecurity and Infrastructure Security Agency, États-Unis). Œuvre du gouvernement américain, domaine public. Catalogue Known Exploited Vulnerabilities.",
+   "score": 35,
+   "tags": [
+    "Sécurité"
+   ],
+   "candidates": 1
+  },
   {
    "date": "2026-12-30",
    "ref": "KEV-2026-12-30",
