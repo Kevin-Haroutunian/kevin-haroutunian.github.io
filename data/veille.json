@@ -1,15 +1,15 @@
 {
- "updated": "2027-01-01T13:35:38+00:00",
+ "updated": "2027-01-02T12:07:59+00:00",
  "source": "CERT-FR (ANSSI), contenus réutilisés sous Licence Ouverte 2.0 (Etalab)",
  "start": "2026-10-01",
- "checked_until": "2026-12-31",
+ "checked_until": "2027-01-01",
  "log": [
-  "Période analysée : 2026-12-31 → 2027-01-01",
+  "Période analysée : 2027-01-01 → 2027-01-02",
   "Alerte : 409 bulletins listés",
   "Avis : 18134 bulletins listés",
-  "1 bulletins détaillés, 0 dans la période",
+  "0 bulletins détaillés, 0 dans la période",
   "CERT-FR : 0 jour(s) ajouté(s)",
-  "CISA KEV : 1 jour(s) ajouté(s), 45 jours avec des ajouts depuis le 2026-10-01",
+  "CISA KEV : 0 jour(s) ajouté(s), 45 jours avec des ajouts depuis le 2026-10-01",
   "Avis CISA : 0 jour(s) ajouté(s)"
  ],
  "entries": [
